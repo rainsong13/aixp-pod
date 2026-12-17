@@ -1,0 +1,2243 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIXP · POD 工作台</title>
+<style>*{box-sizing:border-box}
+:root{--blue:#3167f6;--ink:#172542;--muted:#63718c;--line:#dfe6f2;font:15px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;color:var(--ink)}
+body{margin:0;background:radial-gradient(ellipse at 0 20%,#dcecff,transparent 53%),radial-gradient(ellipse at 93% 4%,#e6e1ff,transparent 51%),linear-gradient(160deg,#f8faff,#eff5ff 63%,#f6f5ff);background-attachment:fixed;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;background:#ffffffad;border:1px solid #fff;border-radius:13px;padding:0 17px;min-height:42px;font-weight:550;transition:.2s;white-space:nowrap;text-decoration:none}
+button:hover,.btn:hover{box-shadow:0 5px 17px #354f9120;transform:translateY(-1px)}
+button:disabled{opacity:.5;cursor:wait}
+svg{flex:none;vertical-align:middle}
+.wrap{width:min(1180px,92%);margin:auto}
+header{background:#ffffff83;backdrop-filter:blur(25px);border-bottom:1px solid white}
+header .wrap,.line,.tools,.brand,nav,.group,.stat{display:flex;align-items:center;gap:12px}
+header .wrap,.line{justify-content:space-between}
+header .wrap{height:82px}
+.brand{font-size:24px;letter-spacing:-1px;font-weight:800}
+.tools,.brand{min-width:120px}
+.tools{justify-content:flex-end;gap:19px}
+.avatar,#settings{display:grid;place-items:center;width:39px;height:39px;min-height:0;border-radius:50%;padding:0}
+.avatar{background:linear-gradient(140deg,#cadfff,#d3ccff);color:#3b4d9a;font-size:14px;font-weight:650;border:1px solid white}
+nav{padding:5px;background:#dfe6f399;border-radius:18px;gap:3px}
+nav button{border:none;background:none;color:#62708b;padding:0 24px;font-size:15px;min-height:39px}
+nav .active{background:#fff;color:var(--blue);box-shadow:0 3px 10px #4a628c21}
+main{padding:32px 0 65px}
+.glass,dialog{border:1px solid #fffe;box-shadow:0 12px 35px #3a51940b,inset 0 1px 1px #fff9;background:#ffffffa8;border-radius:24px;backdrop-filter:blur(22px)}
+.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 82% 118%,#b5d4ff,transparent 48%),linear-gradient(111deg,#ffffffd9,#dfecffad 48%,#dad4ffcf);padding:38px 46px;border-radius:30px}
+.hero:before{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 60%,#fff6,transparent 72%);pointer-events:none}
+h1,h2,h3,p{margin:0}
+h1{font-size:38px;letter-spacing:-1px;margin:13px 0 8px}
+h2{font-size:23px;letter-spacing:-.5px}
+h3{font-size:17px}
+p{color:var(--muted);line-height:1.75}
+.hero p{font-size:16px}
+.primary{background:linear-gradient(120deg,#3986ff,#4256f5);box-shadow:0 6px 15px #3167f633,inset 0 1px 2px #fff6;color:white;border:0}
+.hero button{margin-top:25px;min-height:48px;padding:0 27px;font-size:16px;border-radius:15px}
+.badge,.tag{display:inline-flex;align-items:center;gap:6px;background:#ffffffad;border-radius:30px;padding:6px 12px;font-size:13px;font-weight:550}
+.tag{color:#526381;background:#eaf0fb;font-size:12px;padding:4px 9px}
+.scene{position:absolute;right:3%;width:45%;top:50%;transform:translateY(-50%);pointer-events:none}
+.scene>svg{width:100%;overflow:visible}
+.bar{margin:34px 0 20px}
+.bar h2{display:flex;align-items:center;gap:11px}
+.filter{position:relative}
+.filter svg{position:absolute;left:14px;top:12px;color:#7d8ba5}
+input,select{min-width:0;width:100%;border:1px solid var(--line);border-radius:12px;background:#ffffffcf;padding:0 12px;height:42px;outline:none;font-size:14px}
+input:focus,select:focus{border-color:#8eb4ff;box-shadow:0 0 0 3px #377aff15}
+.filter input{padding-left:40px;background:#ffffff8a;border:1px solid white;width:210px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.card{padding:10px;overflow:hidden}
+.soft{color:#275fec;background:#e6efffe0;border:1px solid #e0eaff}
+.full{width:100%}
+.empty{text-align:center;padding:11vh 15px;grid-column:1/-1}
+.empty svg{color:#81a7ff;margin-bottom:18px}
+.empty p{margin:9px 0 22px}
+dialog{width:min(465px,94%);background:#f6f9ffed;color:inherit;padding:26px}
+dialog::backdrop{background:#16224042;backdrop-filter:blur(7px)}
+dialog p{margin:16px 0}
+dialog .line button{padding:0;width:35px;min-height:35px;border-radius:50%}
+#toast{pointer-events:none;position:fixed;bottom:30px;left:50%;transform:translateX(-50%);border-radius:15px;background:#15264bea;color:white;padding:14px 23px;z-index:5}
+.work{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);gap:22px;align-items:start}
+.panel{padding:24px;margin-bottom:18px}
+.fields,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.fields{margin-top:16px}
+label,small{font-size:13px;color:var(--muted);line-height:1.65;overflow-wrap:anywhere}
+label>input:not([type=checkbox]),label>select{display:block;margin-top:5px;color:var(--ink)}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--blue);vertical-align:middle;margin:0 5px 2px 0}
+input[type=file]{padding:8px}
+.wide{grid-column:1/-1}
+details,.row{border-top:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:550}
+table{width:100%;font-size:13px;text-align:center;margin:14px 0;border-collapse:collapse}
+td,th{padding:6px 1px}
+td:first-child,th:first-child{text-align:left}
+tr:nth-child(even){background:#e1ebff78}
+aside{position:sticky;top:14px}
+.stat{margin:18px 0;justify-content:space-around;background:#e6eeff9c;padding:16px;border-radius:16px}
+.stat b{display:block;text-align:center;font-size:24px;color:var(--blue)}
+#rows{max-height:270px;overflow:auto}
+.row{font-size:14px;line-height:1.85}
+.warn{color:#a05016;background:#fff4df;padding:11px;border-radius:12px;font-size:13px;margin:12px 0}
+.pair img{width:100%;border-radius:14px;object-fit:contain;background:#ecf1fa}
+.output{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.output p{margin:13px 0;overflow-wrap:anywhere}
+.group{flex-wrap:wrap}
+#run{margin-top:12px}
+[hidden]{display:none!important}
+@media(max-width:970px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.scene{right:0}.hero{padding:30px}.work{grid-template-columns:1fr}aside{position:static}nav button{padding:0 14px}}
+@media(max-width:740px){header .wrap{height:auto;flex-wrap:wrap;padding:14px 0}nav{order:3;width:100%}nav button{flex:1;padding:0 4px;font-size:14px;gap:5px}main{padding-top:18px}.hero{padding:24px}.hero p{font-size:13px;max-width:58%}.scene{right:-5%;width:54%}h1{font-size:29px}.hero button{margin-top:16px;min-height:42px;padding:0 15px;font-size:14px}.bar{align-items:start;flex-wrap:wrap;margin:22px 0 14px}.bar .group{gap:8px}.filter{flex:1}.filter input{width:100%}.grid{gap:10px}.card{padding:6px;border-radius:19px}.panel{padding:17px}.output{grid-template-columns:1fr}.fields{gap:10px}.group button{padding:0 12px}.work>*{min-width:0}}
+a{color:#2357cc;text-underline-offset:3px}
+.origin{margin-top:18px;padding:18px 22px;background:#eaf2ff;border-radius:14px;font-size:14px}
+dialog:has(#evidence){width:min(630px,94%);max-height:90vh;overflow:auto}
+#evidence p{font-size:14px;overflow-wrap:anywhere}
+.template{font-size:14px}
+.template .fields{margin:12px 0}
+#reviewForm button{margin-top:12px}
+/* A single pool with a folded, secondary group. */
+.pool-heading{margin:26px 0 17px;flex-wrap:wrap;gap:15px}
+.pool-heading .tag{background:#fff9;color:#47618f;font-size:13px}
+.feed-note{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 10px;color:#5d6f90;font-size:13px;line-height:1.6;margin-top:6px}
+.feed-note a{color:#4868ab;text-decoration:none;font-weight:550}
+.feed-note a:hover{text-decoration:underline}
+.import-link{border:0;background:none;color:#3861b5;min-height:30px;padding:0 4px;font-size:13px;font-weight:550}
+.import-link:hover{box-shadow:none;text-decoration:underline}
+#poolTabs:not(:empty){margin-bottom:18px}
+.poolTabs{display:inline-flex;flex-wrap:wrap;gap:3px;background:#dce5f370;padding:4px;border-radius:15px}
+.poolTabs button{font-size:14px;min-height:35px;padding:0 17px;gap:7px;background:none;border:0;color:#61718e;border-radius:12px}
+.poolTabs button[aria-pressed=true]{background:white;color:#255bdb;box-shadow:0 3px 8px #42578912}
+.poolTabs span{font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
+.poolTabs #rejected{color:#b14752;background:#ffebee99}
+.poolTabs #rejected:hover,.poolTabs #rejected[aria-pressed=true]{color:#a52c3c;background:#ffe2e5;box-shadow:inset 0 0 0 1px #efbcc4}
+.product-card{align-self:start;min-width:0;padding:9px;background:#ffffffda;transition:box-shadow .2s,border-color .2s}
+.product-card:hover{border-color:#b7cffb;box-shadow:0 8px 24px #274fb318}
+.product-photo{display:block;position:relative;width:100%;aspect-ratio:1;border-radius:17px;overflow:hidden;padding:0;border:0;background:#fff;isolation:isolate;text-decoration:none}
+.product-photo img{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0;transition:transform .32s,opacity .25s;opacity:0}
+.product-photo.loaded img{opacity:1}
+.product-photo.loaded .image-state{display:none}
+.product-photo:hover img{transform:scale(1.03)}
+.product-photo:focus-visible,.card-info:focus-visible,.poolTabs button:focus-visible{outline:3px solid #568aff;outline-offset:2px}
+.image-state{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;flex-direction:column;color:#7588ac;font-size:13px;background:linear-gradient(135deg,#f2f6fc,#e6edf8)}
+.product-photo:not(.loaded):not(.unavailable):has(img) .image-state svg{animation:waiting 1.2s ease-in-out infinite alternate}
+@keyframes waiting{to{opacity:.25}}
+.state-pill{position:absolute;z-index:1;left:10px;bottom:10px;border-radius:30px;padding:5px 11px;line-height:1.4;background:#f6f9fff0;backdrop-filter:blur(12px);box-shadow:0 1px 7px #182d5317;font-size:12px;font-weight:600;color:#38568e;pointer-events:none}
+.selected .state-pill{background:#e5fff3f0;color:#11694a}
+.product-name{margin:11px 8px 0;color:#253550;font-size:15px;font-weight:550;line-height:1.42;min-height:2.84em;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.expanded .product-name{display:block;overflow:visible;-webkit-line-clamp:unset}
+.expanded .card-info{background:#e9efff;color:#275cef}
+.failed.expanded .card-info{background:#ffe4e4;color:#a4303e}
+.sale-line{display:flex;align-items:center;gap:10px;padding:5px 3px 1px 8px;font-size:13px;color:#61718c;white-space:nowrap}
+.sale-line strong{color:var(--ink);font-size:22px;font-variant-numeric:tabular-nums;letter-spacing:-.6px}
+.card-info{border:0;background:transparent;color:#7888a2;border-radius:11px;width:34px;min-height:34px;margin-left:auto;padding:0;flex:none}
+.card-info:hover{background:#e9efff;color:#275cef;box-shadow:none}
+.product-card.failed{background:#fff4f4;border-color:#f1ccce}
+.failed .state-pill,.fail-note{color:#a4303e;background:#fff0f0f5}
+.failed:hover{border-color:#e9a7af;box-shadow:0 8px 24px #b3274a10}
+.failed .card-info{color:#aa5761}
+.failed .card-info:hover{background:#ffe4e4}
+.failed .sale-line strong{color:#712f39}
+.fail-note{padding:12px;border-radius:12px;border:1px solid #f6ced0}
+.item-summary{margin:7px 5px 3px;padding:12px 2px 2px;border-top:1px solid #dfe6f2;overflow-wrap:anywhere;font-size:13px;display:grid;gap:10px}
+.item-summary p{line-height:1.65}
+.item-summary button{font-size:13px;min-height:36px;padding:0 5px}
+.item-summary .name-note{color:#95600f;font-size:12px}
+.failed .item-summary{border-color:#f3cfd2}
+.item-summary b{color:var(--ink)}
+.item-summary .fail-note b{color:inherit}
+.local .product-photo{background:#edf2fa}
+.local .product-photo img{padding:6%}
+@media(min-width:741px){
+ main{padding-top:24px}
+ .hero{padding:25px 36px}
+ .hero .scene{width:min(41%,405px);right:5%}
+ .hero h1{font-size:34px;margin:8px 0 3px}
+ .hero button{margin-top:16px;min-height:44px}
+}
+@media(min-width:741px) and (max-width:1040px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}}
+@media(max-width:740px){
+ .pool-heading{margin:21px 0 13px;gap:12px}
+ .pool-heading .group{width:100%}
+ .pool-heading .filter{min-width:0}
+ .feed-note{font-size:12px}
+ .poolTabs button{padding:0 9px;min-height:32px;font-size:13px;gap:4px}
+ #poolTabs:not(:empty){margin-bottom:12px}
+ .product-name{margin:8px 4px 0;font-size:13px}
+ .item-summary{margin:6px 2px 0;font-size:12px}
+ .fail-note{padding:7px}
+ .product-card{padding:6px;border-radius:18px}
+ .product-photo{border-radius:13px}
+ .state-pill{left:7px;bottom:7px;font-size:11px;padding:4px 8px}
+ .sale-line{font-size:12px;gap:6px;padding:6px 0 0 4px}
+ .sale-line strong{font-size:18px}
+ .card-info{width:28px;min-height:32px}
+ dialog:has(#evidence){padding:17px}
+}
+@media(max-width:380px){.sale-line{font-size:11px;gap:4px}.sale-line strong{font-size:16px}.poolTabs button{padding:0 6px}.card-info{width:23px}}
+@media(prefers-reduced-motion:reduce){.product-photo img{transition:none}.image-state svg{animation:none!important}}
+.audit-note{display:grid;gap:5px;padding:10px;border-radius:12px;background:#f0f5ff;color:#435678;font-size:12px}
+.audit-note p{color:inherit;line-height:1.55}
+.audit-note details{font-size:12px;padding:0;border:0}
+.audit-note summary{color:#305dad;cursor:pointer}
+.failed .audit-note{background:#fff9f9}
+
+/* Batch selection */
+.product-card{position:relative}
+.pick-box{position:absolute;z-index:2;left:13px;top:13px;display:grid;place-items:center;cursor:pointer;width:36px;height:36px}
+.pick-box input[type=checkbox]{appearance:none;cursor:pointer;margin:0;padding:0;width:23px;height:23px;border:1.5px solid #aebed5;border-radius:7px;background:#fffffff2;box-shadow:0 2px 7px #233a6326,0 0 0 2px #ffffffa6}
+.pick-box input:checked{background:var(--blue);border-color:var(--blue)}
+.pick-box input:checked+span{pointer-events:none;position:absolute;width:7px;height:13px;border:solid white;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.pick-box input:focus-visible{outline:3px solid #669aff;outline-offset:3px}
+.product-card:has(.pick-box input:checked){border-color:var(--blue);box-shadow:0 0 0 2px #477ff7,0 8px 24px #3650a122}
+main:has(#pickBar:not([hidden])){padding-bottom:135px}
+#pickBar{position:fixed;z-index:6;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:10px 12px 10px 22px;display:flex;align-items:center;gap:14px;background:#fffffff2;backdrop-filter:blur(18px);border-radius:21px;box-shadow:0 10px 40px #24467830,0 0 0 1px #ccdaef;white-space:nowrap}
+.picked-summary{display:flex;align-items:center;gap:4px}
+.picked-summary button{color:var(--muted);background:none;border:0;padding:0 8px;font-size:13px}
+body:has(#pickBar:not([hidden])) #toast{bottom:105px}
+/* Product variants */
+.variant-heading{margin:4px 0 22px;flex-wrap:wrap}
+.variant-heading h1{font-size:30px;margin:0 0 4px}
+.variant-heading p,.mark-controls p,.fail-section p{font-size:14px}
+#variantTabs{margin:24px 0 16px}
+.task-card{min-width:0;background:#ffffffdf}
+.task-photo{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1;background:white;border-radius:16px;border:0;padding:0;overflow:hidden}
+.task-photo img,.broken-task img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.task-meta{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;margin:7px 6px 13px;white-space:nowrap}
+.task-meta>span:last-child{overflow:hidden;text-overflow:ellipsis}
+.task-actions{display:flex;gap:8px;align-items:center;padding:0 4px 4px}
+.task-actions>*,.broken-task .group>*{min-height:36px;padding:0 12px;font-size:13px;border-radius:11px}
+.task-actions button,.broken-task .group>*{background:#f4f7fc;color:#43587d}
+.task-actions .btn{flex:1}
+.task-actions small{display:flex;align-items:center}
+.task-empty{padding:48px 12px}
+.fail-section{margin-top:26px;background:#fff6f6cc;border-color:#f6d9db;padding:19px 24px;color:#9f3746;border-radius:20px}
+#failCount{display:inline-block;min-width:23px;text-align:center;font-size:13px;padding:3px 7px;border-radius:22px;background:#ffdfdf;vertical-align:2px}
+#failedTasks>p{margin-top:8px;color:#9a6c75}
+.broken-task{display:flex;gap:14px;align-items:center;padding-top:14px;margin-top:14px;border-top:1px solid #f5dedf}
+.broken-task>div:first-child{flex:none;position:relative;width:70px;height:70px;background:white;border-radius:12px;overflow:hidden;display:grid;place-items:center}
+.broken-task>div:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.broken-task h4{margin:0 0 4px;color:var(--ink)}
+.broken-task p,#variantStorage,#assetError,.remove-task{color:#b34151}
+.broken-task .group>*{background:white;color:#9f3746}
+#variantStorage:not(:empty),#assetError:not(:empty){margin-top:12px}
+dialog:has(.task-detail){width:min(580px,95%);max-height:90vh;overflow:auto}
+.task-detail{overflow-wrap:anywhere;font-size:14px}
+.task-big{display:block;width:100%;max-height:42vh;object-fit:contain;border-radius:15px;background:white;margin:16px 0}
+.task-detail p{margin:10px 0}
+.task-detail a{white-space:nowrap}
+.source-review{background:#eaf1fc;border-radius:12px;padding:10px 13px}
+.task-detail .group{margin-top:18px;gap:8px}
+.task-detail .group>*{font-size:14px;padding:0 12px}
+/* Watermark editor */
+.studio-header{margin:4px 0 20px;flex-wrap:wrap}
+.studio-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(395px,1.1fr);gap:20px;align-items:start}
+.mark-preview,.mark-controls{padding:22px;min-width:0}
+.mark-preview{position:sticky;top:15px}
+.preview-area{margin:16px 0 10px;width:100%;aspect-ratio:1;max-height:58vh;background:white;display:grid;place-items:center;overflow:hidden;border-radius:16px;position:relative}
+#markPreview{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+#previewLabel{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mark-controls p{margin:8px 0 15px}
+#assetTiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.mark-tile{position:relative;min-width:0}
+.mark-tile>button:first-child{width:100%;display:block;padding:6px 5px;border:1.5px solid white;background:#ffffffbd}
+.mark-tile span{display:grid;place-items:center;border-radius:9px;aspect-ratio:1;background:repeating-conic-gradient(#edf1f7 0 25%,white 0 50%) 50%/14px 14px}
+.mark-tile img{width:100%;height:100%;object-fit:contain;padding:8%;min-width:0;min-height:0}
+.mark-tile small{display:block;text-overflow:ellipsis;overflow:hidden;margin-top:5px;font-size:12px}
+.mark-tile button[aria-pressed=true]{border-color:#4c83fc;background:#e4eeff}
+.mark-tile button[aria-pressed=true] small{color:#2357cc}
+.mark-tile button[aria-pressed=true]:after{content:'✓';position:absolute;left:3px;top:3px;border-radius:50%;font-size:12px;line-height:19px;width:19px;color:#fff;background:var(--blue)}
+.remove-mark{position:absolute;right:-4px;top:-5px;border-radius:50%;width:22px;min-height:22px;padding:0;color:#b34151;background:#fff0f0}
+#layerEditor{margin-top:22px;padding-top:19px;border-top:1px solid #d8e3f5}
+.layer-tabs{display:flex;gap:7px;flex-wrap:wrap}
+.layer-tabs button{font-size:13px;padding:0 12px;min-height:34px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.layer-tabs button[aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue)}
+.layer-settings{display:grid;grid-template-columns:116px 1fr;align-items:center;gap:30px;margin-top:19px;font-size:14px}
+.anchor-grid{display:grid;grid-template-columns:repeat(3,1fr);margin-top:8px;gap:4px}
+.anchor-grid button{border:1px solid #d4dff1;min-height:33px;padding:0;border-radius:8px}
+.anchor-grid button:before{content:'';width:7px;height:7px;background:#8c9eba;border-radius:50%}
+.anchor-grid button[aria-pressed=true]{background:#e1edff;border-color:#4c83fc}
+.anchor-grid button[aria-pressed=true]:before{background:var(--blue);width:11px;height:11px}
+.layer-settings label{display:block;color:var(--ink);font-size:14px;font-weight:550}
+.layer-settings label+label{margin-top:17px}
+.layer-settings input[type=range]{height:26px;padding:0;margin:6px 0 0;cursor:pointer;accent-color:var(--blue)}
+.layer-settings output{float:right;color:#245ad7;font-variant-numeric:tabular-nums}
+@media(max-width:880px){.mark-preview,.mark-controls{padding:16px}#assetTiles{gap:6px}.studio-grid{gap:12px}}
+@media(max-width:740px){
+ .pick-box{top:6px;left:6px}.pick-box input[type=checkbox]{width:21px;height:21px}
+ #pickBar{width:95%;max-width:425px;padding:9px;gap:6px;justify-content:space-between;font-size:13px}
+ #pickBar button{font-size:13px;padding:0 10px;gap:4px}.picked-summary{display:grid;gap:0;padding-left:5px}#pickBar .picked-summary button{min-height:20px;padding:0}
+ .variant-heading{margin-bottom:16px}.variant-heading h1{font-size:25px}.variant-heading .group{gap:8px}
+ #variantTabs{margin:16px 0 12px}#variantTabs .poolTabs{display:flex;gap:2px}#variantTabs button{flex:1;padding:0 3px;font-size:12px;gap:3px}
+ .task-actions{gap:4px;padding:0 1px 2px}.task-actions>*{padding:0 8px;gap:3px;font-size:12px}.task-meta{margin:5px 4px 9px;font-size:12px}.task-meta{gap:4px}
+ .fail-section{padding:16px}.broken-task{flex-wrap:wrap;gap:10px}.broken-task .group{gap:8px}.broken-task>div:first-child{width:54px;height:54px}
+ .studio-grid{grid-template-columns:1fr}.mark-preview{position:static}.preview-area{max-height:35vh;margin:10px 0 6px}.studio-header h2{font-size:19px}.studio-header{gap:7px;margin:0 0 12px}.studio-header .group{gap:8px}.studio-header button{font-size:13px;padding:0 10px;min-height:38px}
+ .layer-settings{grid-template-columns:100px 1fr;gap:17px}.mark-tile small{font-size:11px}.mark-tile>button:first-child{padding:4px 3px}.mark-tile button[aria-pressed=true]:after{width:15px;line-height:15px;font-size:10px}
+}
+
+/* Processing lamps stay separate from the selection badge. */
+.variant-lamp{--lamp:#8793a5;--tint:#edf1f6;--text:#4e5d71;color:var(--text);background:var(--tint);border-radius:18px;display:inline-flex;gap:6px;align-items:center;padding:5px 10px;font-size:12px;font-weight:600;white-space:nowrap;flex-shrink:0;line-height:1.35}
+.variant-lamp:before{content:'';width:8px;height:8px;border-radius:50%;background:var(--lamp);box-shadow:0 0 0 2px #fff9}
+.variant-lamp:is([data-state=waiting],[data-state=running]){--lamp:#3475ff;--text:#1e56ce;--tint:#eaf2ff}
+.variant-lamp[data-state=done]{--lamp:#0fb779;--text:#05724e;--tint:#e3fbef}
+.variant-lamp[data-state=failed]{--lamp:#eb425a;--text:#b3243a;--tint:#ffe8eb}
+.product-card>.variant-lamp{position:absolute;top:18px;right:18px;z-index:2;border:1px solid #fffd;box-shadow:0 2px 6px #17315e18}
+#joinNotice:not(:empty){display:inline-block;margin:0 0 2px;padding:9px 16px;background:#ffffffbf;border:1px solid white;color:#2652ac;border-radius:12px;font-size:14px}
+.no-thumb{color:var(--muted);font-size:12px}
+.task-photo img,.broken-task img{background:white}
+.task-actions .soft{background:#e5eeff;color:#2158db;flex:1}
+.broken-task h4,.task-detail h3{margin-top:9px}
+.task-detail .group{margin-top:14px}
+.compare{display:flex;gap:3px;background:#e7eefb;border-radius:12px;padding:3px}
+.compare button{min-height:29px;border:none;font-size:13px;color:var(--muted);border-radius:9px;padding:0 12px;background:none}
+.compare button[aria-pressed=true]{background:white;color:#255bdb;box-shadow:0 2px 6px #14386c19}
+.preview-meta{margin-bottom:8px}
+.change-source{color:#2757b6;padding:0 11px;min-height:31px}
+#previewLabel{font-size:15px;line-height:1.55;overflow-wrap:anywhere}
+#previewHint{text-align:center;padding:12px}
+#editError:not(:empty){margin:12px 0;color:#b3243a;font-size:14px}
+.directions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0 20px}
+.directions label{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:6px;border:1px solid #e0e5ee;border-radius:13px;padding:11px 10px;background:#f0f3f8;color:#717d90;cursor:not-allowed}
+.directions label:has(:checked){background:#eaf2ff;border-color:#548cff;color:#2057cb;cursor:pointer}
+.directions input{width:16px;height:16px;margin:0;accent-color:var(--blue)}
+.directions b{font-size:14px}
+.directions small{grid-column:1/-1;margin-top:4px;text-align:center;font-size:12px;color:inherit}
+.edit-heading{border-top:1px solid var(--line);padding-top:13px}
+.edit-heading .tag{margin-left:4px;letter-spacing:.2px;color:#375fa1}
+.adjust-row{display:block;color:var(--ink);margin:10px 0 4px;font-weight:550;font-size:14px}
+.adjust-row output{float:right;color:#245ad7;font-variant-numeric:tabular-nums}
+.adjust-row input[type=range]{height:20px;padding:0;cursor:pointer;accent-color:var(--blue);margin:3px 0 0}
+.edit-help{display:block;margin:12px 0 16px}
+.optional-marks{padding:13px 0}
+.optional-marks summary{font-size:14px}
+.optional-marks .line{margin-top:12px}
+#layerCount{float:right;font-size:13px;color:var(--muted)}
+.mark-controls .demo-note{margin:0;padding:10px 13px;border-radius:12px;background:#eaf2ff;color:#495f84;font-size:13px;line-height:1.6}
+#generateResult:disabled{cursor:default}
+@media(max-width:740px){
+ .product-card>.variant-lamp{top:12px;right:12px;font-size:11px;padding:4px 7px}
+ .state-pill{max-width:90%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+ .variant-lamp{font-size:11px;padding:4px 6px;gap:4px}
+ .task-actions button{font-size:12px;gap:2px;padding:0 6px}
+ .task-actions .soft svg{display:none}
+ .directions{gap:7px}.directions label{padding:9px 7px;column-gap:5px}.directions small{font-size:11px}
+ .studio-header{position:sticky;top:0;background:#eaf1fff5;z-index:3;border-radius:14px;padding:5px}
+ .studio-header .group{gap:5px}.studio-header h2{font-size:16px}
+ .studio-header button{padding:0 8px;gap:5px}
+ #generateResult svg{display:none}
+}
+@media(max-width:390px){.studio-header h2{display:none}.task-actions>*{flex:1}.task-meta>span:last-child{font-size:11px}}
+#compactPreview{display:none}
+@media(max-width:740px){
+ .broken-task{display:grid;grid-template-columns:54px minmax(0,1fr);align-items:start}
+ .broken-task .group{grid-column:1/-1;justify-content:flex-end}
+ .broken-task h4{font-size:14px;line-height:1.5}
+ #compactPreview[src]:not([hidden]){display:block;width:74px;height:74px;object-fit:contain;background:white;border-radius:10px}
+ .studio-header:has(#compactPreview[src]:not([hidden])) h2{display:none}
+ .adjust-row input{scroll-margin-top:105px}
+}
+@media(max-width:365px){.studio-header:has(#compactPreview[src]:not([hidden])) #editorState{display:none}}
+
+@media(max-width:420px){.directions label{grid-template-columns:1fr;justify-items:center;row-gap:3px;padding:9px 2px}.directions small{margin-top:0}}
+dialog:has(#modelSettings){width:min(510px,94vw);max-height:92dvh;overflow:auto}
+#modelSettings,.model-tabs,#modelSettings form:not([hidden]){display:grid;gap:15px;min-width:0}
+#modelSettings{margin-top:20px}
+.model-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.model-tabs button{display:block;text-align:left;padding:12px;min-width:0;background:#eef1f6;border:1px solid transparent}
+.model-tabs button[aria-pressed=true]{background:#e7f0ff;border-color:#6798f3;color:#215bc5}
+.model-tabs small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;margin-top:5px;font-weight:400}
+#modelSettings label{display:grid;gap:6px;font-size:13px;min-width:0}
+#modelSettings input,#modelSettings select{width:100%;min-width:0}
+#modelSettings small{line-height:1.5;overflow-wrap:anywhere}
+#modelSettings [role=status]{color:#435778}
+#modelSettings .line{margin-top:-7px}
+@media(max-width:480px){dialog:has(#modelSettings){padding:17px}}
+.directions label:has(input:enabled){cursor:pointer}
+.directions label:has(input:enabled:not(:checked)){background:#fff;color:#435778}
+#aiInputs,#aiPlan:not(:empty),.ai-result{display:grid;gap:13px;min-width:0}
+#aiControls,#aiControls label,#aiControls .fields,.ai-result{min-width:0;overflow-wrap:anywhere}
+#aiControls input:not([type=checkbox]),#aiControls select,#aiControls textarea{width:100%;min-width:0}
+#aiControls fieldset,#aiControls details,.ai-result{border:1px solid #dce4f1;border-radius:14px;padding:12px;margin:8px 0;background:#ffffff91;min-width:0}
+#aiControls legend,#aiControls summary,.ai-result summary{font-size:14px;font-weight:600;color:#304e7a}
+#aiControls label{margin:5px 0}
+#aiControls .aiTick{display:inline-flex;gap:6px;align-items:center;margin:5px 12px 5px 0;font-weight:400}
+#aiControls .aiTick input{width:16px;height:16px;accent-color:var(--blue)}
+#aiMessage:not(:empty){margin:14px 0;color:#98421f;background:#fff3e7;padding:12px;border-radius:10px}
+#aiPlan p,#aiInputs p,.ai-result p{margin:3px 0;font-size:14px;line-height:1.65}
+#aiPlan:not(:empty){margin-top:18px;border-top:1px solid #dae1f0;padding-top:16px}
+.ai-images{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.ai-images a{text-align:center;font-size:13px}
+.ai-images img{display:block;width:100%;aspect-ratio:1;object-fit:contain;border-radius:10px;background:#ebeff5;margin-bottom:6px}
+dialog:has(.ai-result){width:min(760px,94vw)}
+.print-upload{display:grid;gap:10px;min-width:0;margin-top:12px}
+.print-upload input,.print-upload select{width:100%;min-width:0}
+.print-upload [role=status]{color:#b23036}
+#aiControls [hidden],#markStudio [hidden]{display:none!important}
+.ai-steps{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:500;line-height:1.6}
+.ai-steps span{display:inline-flex;align-items:center;gap:6px;color:#526178}
+.ai-steps span:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--dot,#9aa6b7)}
+.ai-steps .blue{--dot:#2876ed;color:#1d56b4}
+.ai-steps .green{--dot:#159865;color:#146943}
+.ai-steps .red{--dot:#df4146;color:#b52b31}
+.task-card .ai-steps,.broken-task .ai-steps,.task-detail .ai-steps{margin:8px 0}
+.task-card .ai-steps{padding:0 12px;font-size:12px;gap:9px}
+#markStudio:has(#aiProgress:not([hidden])) .studio-header{position:sticky;top:0;z-index:4;background:#edf3fcfa;padding:9px 12px;border-radius:14px}
+#aiProgress:not([hidden]){display:flex}
+@media(max-width:650px){#aiProgress:not([hidden]){order:5;flex-basis:100%;justify-content:center}}
+</style>
+<header><div class="wrap"><div class="brand"><svg width="37" height="37" viewBox="0 0 40 40"><defs><linearGradient id="logo" x2="1" y2="1"><stop stop-color="#4baeff"/><stop offset="1" stop-color="#5740ee"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#logo)"/><path fill="white" d="M6 30L17 9Q20 4 23 9L34 30H27L20 16L13 30Z"/><circle cx="20" cy="27" r="3" fill="white"/></svg>AIXP</div><nav></nav><div class="tools"><button id="settings" aria-label="模型设置" title="模型设置"></button><span class="avatar">MX</span></div></div></header>
+<main class="wrap"></main>
+<dialog></dialog><div role="status" id="toast" hidden></div>
+<script>// Original vector sample prints and garment mockups. Each SVG is self-contained.
+const prints=[
+`<defs><clipPath id="sun"><circle cx="100" cy="88" r="74"/></clipPath></defs>
+<g clip-path="url(#sun)">${['#f1dba4','#edb56a','#e78a52','#df6946','#ac4740','#303f4a','#526a73'].map((c,i)=>`<path fill="${c}" d="M20 ${14+i*21}h160v18H20z"/>`).join('')}
+<path fill="#222939" d="M0 151L62 79L75 93L107 50L149 106L158 96L211 151V200H0"/>
+<path fill="#fce3b2" d="M45 106L62 79L75 93L107 50L143 100L111 74L119 96L105 83L85 117L96 78L76 100L62 89Z"/></g>
+${[24,41,58,135,154,172].map((x,i)=>`<path transform="translate(${x} ${70+i%3*12}) scale(.75 1)" fill="#101822" d="M0 0L-14 34H-8L-20 53H-11L-26 75H26L11 53H20L8 34H14Z"/>`).join('')}
+<text x="100" y="179" text-anchor="middle" font-family="Georgia" font-size="20" font-weight="bold" fill="#f2dfba" letter-spacing="2">WILD WEST</text>`,
+`<text x="100" y="33" text-anchor="middle" fill="#344f37" font-family="Georgia" font-weight="bold" font-size="26">Botanical</text>
+${[[-27,0],[0,-18],[28,4]].map(([r,y],i)=>`<g transform="rotate(${r} 100 162) translate(0 ${y})"><path d="M100 170Q90 113 100 89M98 147Q55 131 69 109Q92 112 98 147M97 133Q133 124 125 105Q99 110 97 133" stroke="#426344" stroke-width="3" fill="#547254"/>${Array.from({length:12},(_,j)=>`<ellipse cx="100" cy="63" rx="6" ry="15" transform="rotate(${30*j} 100 81)" fill="${i===1?'#de783f':'#e9ad35'}" stroke="#b97532"/>`).join('')}<circle cx="100" cy="81" r="11" fill="#563318"/></g>`).join('')}
+<text x="100" y="190" font-size="11" letter-spacing="3" text-anchor="middle" fill="#344f37">GARDEN CLUB</text>`,
+`<g fill="#cbdaf7"><text x="100" y="41" text-anchor="middle" font-weight="900" font-size="31" font-family="Georgia" letter-spacing="2">COSMIC</text>
+<g transform="rotate(-24 100 106)"><circle cx="100" cy="105" r="48" fill="#9baff1"/>
+${Array.from({length:12},(_,i)=>`<path stroke="#293450" stroke-width="${i%3+1}" d="M${100-Math.sqrt(2304-(i*7-38)**2)} ${67+i*7}h${2*Math.sqrt(2304-(i*7-38)**2)}"/>`).join('')}
+<ellipse cx="100" cy="105" rx="94" ry="13" stroke="#dee7ff" stroke-width="5" fill="none"/></g>
+<path d="M36 52l4 17 16 4-16 4-4 17-4-17-16-4 16-4ZM158 120l3 14 14 3-14 3-3 14-3-14-14-3 14-3Z"/>
+<text x="100" y="182" font-size="13" text-anchor="middle" letter-spacing="5">EXPLORER</text></g>`,
+`<g text-anchor="middle" fill="#fcedc5" font-family="Georgia" font-weight="bold"><text x="100" y="49" font-size="34">PACIFIC</text><circle cx="100" cy="100" r="46" fill="#ed9c55"/><path d="M10 127Q50 135 75 99T146 94Q106 84 110 111T193 122Q121 174 10 127" fill="#204c43" stroke="#fcedc5" stroke-width="5"/><text x="100" y="179" font-size="27">Surf Club</text></g>`
+]
+function svg(body,box='0 0 200 200'){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${box}" width="${box.split(' ')[2]}" height="${box.split(' ')[3]}">${body}</svg>`)}
+function garment(type,color,art='',back=false){
+ const tee=['TEE','WASH'].includes(type),hood=type==='HOOD'
+ const half=tee?'M150 42L115 57L70 75Q59 82 19 160L90 197L108 165L101 383Q135 392 200 389':'M150 47L86 75Q67 82 57 133L12 322L22 331L19 353L62 365L71 341L81 332L103 203L94 337L103 355L103 382Q145 389 200 388'
+ const mirror=x=>x+'<g transform="translate(400) scale(-1 1)">'+x+'</g>'
+ const seam='stroke="#000" stroke-opacity=".21" fill="none" stroke-width="2"'
+ return svg(`<defs><linearGradient id="cloth" x2=".95" y2=".35">${[0,14,23,29,35,44,63,69,76,82,89,100].map((v,i)=>`<stop offset="${v}%" stop-color="${[0,1,4,6,9].includes(i)?'white':'black'}" stop-opacity="${[.2,.02,.3,.09,.08,.04,.035,.07,.33,.06,.12,.28][i]}"/>`).join('')}</linearGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="5"/></filter>
+ <filter id="fabric"><feTurbulence baseFrequency=".67" numOctaves="3" stitchTiles="stitch"/></filter>
+ <clipPath id="cut"><path d="${half}L201 38Z"/><path transform="translate(400) scale(-1 1)" d="${half}L201 38Z"/></clipPath></defs>
+ <g clip-path="url(#cut)"><rect width="400" height="400" fill="${color}"/><rect width="400" height="400" fill="url(#cloth)"/>
+ ${mirror(`<path ${seam} d="M73 76Q112 113 106 193M0 315L90 339M89 ${tee?375:355}L202 ${tee?380:359}${tee?'M18 149L95 189':''}"/>
+ <g filter="url(#blur)" opacity=".34"><path d="M105 156L144 109L113 166L129 286L107 223ZM100 313L164 354L98 333M70 84L74 164L89 109M87 171L38 209L32 223ZM142 81L157 113L99 68Z"/>
+ <path fill="white" opacity=".45" d="M130 152L141 303L114 214M158 114L127 222L138 158M128 326L197 356L120 340M87 85L68 153L73 96Z"/></g>`)}
+ ${hood&&!back?`<path ${seam} d="M149 245H251Q253 284 279 293V335H121V293Q147 284 149 245Z"/>`:''}
+ </g>
+ ${!back?`<ellipse cx="200" cy="47" rx="54" ry="36" fill="${color}"/><ellipse cx="200" cy="47" rx="50" ry="32" fill="black" opacity=".54"/><path d="M145 44C148 99 252 99 255 44" stroke="${color}" stroke-width="12" fill="none"/><path d="M145 44C148 99 252 99 255 44" ${seam}/><rect x="185" y="22" width="30" height="15" rx="2" fill="#eee"/><text x="200" y="33" fill="#555" text-anchor="middle" font-size="8">POD</text>`:''}
+ ${hood?`<path fill="${color}" stroke="#0004" d="M116 74Q131 -1 200 4Q269 -1 284 74L200 ${back?143:108}Z"/><path fill="url(#cloth)" d="M116 74Q131 -1 200 4Q269 -1 284 74L200 ${back?143:108}Z"/>${back?'':mirror('<path d="M135 56Q159 16 200 16V102Z" fill="#0006"/><path d="M177 87L163 198" stroke="#1119" stroke-width="5"/>')}`:''}
+ <rect width="400" height="400" clip-path="url(#cut)" filter="url(#fabric)" opacity=".095"/>
+ ${art?`<image xlink:href="${art}" x="120" y="${hood?back?145:111:105}" width="160" height="${hood&&!back?120:164}"/>`:''}`,'0 0 400 400')
+}
+</script><script>const Rules=(()=>{
+const types={TEE:'短袖 T 恤',CREW:'圆领卫衣',HOOD:'连帽卫衣',WASH:'水洗棉 T 恤'}
+const stores={'叶豪1店':['TEE','CREW','HOOD'],'Accu2店':Object.keys(types),'Pod女装店':['CREW'],'运动2店':['CREW'],'大商2店':['HOOD'],'大商3店':['HOOD','WASH'],'大商4店':['HOOD'],'爱尔1店':['HOOD','CREW'],'爱尔2店':['HOOD','CREW']}
+const spec={TEE:[1,31,41.5,30,40.1],CREW:[3,30,40.2,30,40.2],HOOD:[5,30,26.6,30,39.3],WASH:[7,34,46,34,45.9]}
+const bg=['纯白平铺','纯白折叠摆拍','浅灰摄影布','木纹桌面','砖墙挂拍','大理石','豹纹','真人半身穿着','节日场景']
+const bands={短:[95,130],中:[148,200],长:[222,250]}
+function lengths(n){
+ if(n<5)return [[],['中'],['短','长'],['中','短','长'],['中','短','长','长']][n]
+ const a=[2,2,1].map((w,i)=>({i,n:Math.floor(n*w/5),r:n*w%5}))
+ let left=n-a.reduce((s,x)=>s+x.n,0)
+ for(const x of [...a].sort((x,y)=>y.r-x.r))if(left-->0)x.n++
+ return a.flatMap(x=>Array(x.n).fill(['长','中','短'][x.i]))
+}
+function check(ok,msg){if(!ok)throw Error(msg)}
+function fit(p,t,strict){
+ const [id,...bounds]=spec[t], s=p.safe?.[t]||[]
+ const flip=['CREW','WASH'].includes(t)&&p.flip?.[t]
+ const side=i=>{
+  const k=flip?1-i:i
+  const [w,h]=[0,1].map(j=>{
+   const max=bounds[k*2+j],v=Number(s[k*2+j])
+   check((!strict&&!v)||(v>3&&v<=max),t+' S'+(id+k)+' 请填写实际安全区，须大于 3 且不超过 '+max+' cm')
+   return (v||max)-3
+  })
+  return {id:'S'+(id+k),face:i?'背面':'正面',scale:Math.min(1,w/p.w,h/p.h)}
+ }
+ let faces=p.face==='back'?[side(1)]:p.face==='front'?[side(0)]:[side(0),side(1)]
+ if(t==='HOOD'&&p.face!=='back'&&((p.h>26.6&&p.h>p.w)||faces[0].scale<.65))faces=[side(1)]
+ const scale=Math.min(...faces.map(f=>f.scale))
+ return faces.map((f,i)=>{
+  const ratio=scale*(i?.7:1)
+  const w=Math.floor(p.w*ratio*100+.00001)/100,h=Math.floor(p.h*ratio*100+.00001)/100
+  check(w>0&&h>0,'印花尺寸过小')
+  return {...f,w,h,px:[w,h].map(x=>Math.ceil(x*200/2.54))}
+ })
+}
+function plan(p,strict=false){
+ check(['TEE','CREW','HOOD'].includes(p.type)&&['manual','rank','shop','deviantly'].includes(p.source),'来源或原版型无效')
+ check([p.w,p.h].every(x=>Number.isFinite(x)&&x>0&&x<=200)&&['front','back','both'].includes(p.face),'请检查印花尺寸和印花面')
+ const rows=[],used={}
+ const add=(t,store,kind)=>rows.push({t,store,kind,faces:fit(p,t,strict)})
+ for(const key of new Set(p.slots)){
+  const [store,t]=key.split('/')
+  check(stores[store]?.includes(t)&&key===store+'/'+t,'店铺与品类不匹配')
+  used[store]=(used[store]||0)+1
+  check(used[store]<=2,store+' 最多选择两个品类')
+  check(t!=='WASH'||p.second||!rows.some(r=>r.t===t),'水洗棉首轮最多一家店')
+  add(t,store,t!==p.type?'迁移':rows.some(r=>r.t===t)?'裂变':'原版')
+ }
+ check(rows.length,'请至少分配一个店铺')
+ for(const t of Object.keys(types)){
+  const batch=rows.filter(r=>r.t===t),sizes=lengths(batch.length)
+  batch.forEach((r,i)=>r.band=sizes[i])
+ }
+ return rows
+}
+const banned=/home[\s-]*alone|steel magnolias|grinch|kevin screaming|beto quintanilla|firearm enthusiasts|fansviral/i
+function titleCore(name,core){
+ if(core?.trim())return core.trim()
+ const match=String(name||'').match(/(?:^|\s)['"‘“]([A-Za-z0-9][A-Za-z0-9 &'-]{1,60})['"’”](?=\s|[,.]|$)/)
+ return match&&!banned.test(match[1])?match[1].trim():''
+}
+function missingWords(p,s){
+ const normalized=s.toLowerCase()
+ const missing=[]
+ for(const [label,word] of [['核心词',p.core],['风格',p.style],['受众',p.audience]]){
+  if(!word?.trim())continue
+  const phrase=word.trim().toLowerCase()
+  let pos=normalized.indexOf(phrase)
+  while(pos>=0&&(/[a-z0-9]/.test(normalized[pos-1]||'')||/[a-z0-9]/.test(normalized[pos+phrase.length]||'')))pos=normalized.indexOf(phrase,pos+1)
+  if(pos<0)missing.push({label,word:word.trim()})
+ }
+ if(!/\b(graphic|print|pattern|design|decal)\b/i.test(s))missing.push({label:'图案词',word:'Graphic'})
+ return missing
+}
+function repairTitle(p,row,raw){
+ if(typeof raw!=='string')return raw
+ const s=raw.trim().replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[‐‑–—]/g,'-').replace(/\s*,\s*/g,', ').replace(/ +/g,' ')
+ const missing=missingWords(p,s)
+ if(!missing.length)return s
+ const parts=s.split(', ')
+ for(const {label,word} of missing){
+  if(label==='受众')parts[parts.length-1]+=' for '+word
+  else if(label==='风格'&&parts.length>1)parts[1]=word+' '+parts[1]
+  else if(label==='图案词')parts[0]=parts[0].replace(/\b(T-Shirt|Tee|Hoodie|Sweatshirt|Top|Pullover|Shirt)\b/i,'Graphic $1')
+  else parts[0]=word+' '+parts[0]
+ }
+ if(missingWords(p,parts.join(', ')).some(x=>x.label==='图案词'))parts[0]+=' Graphic'
+ const candidate=parts.join(', ')
+ if(candidate.length<=bands[row.band][1])return candidate
+ // Drop only optional trailing clauses, and revalidate every remaining requirement.
+ for(let j=parts.length-1;j>=2&&parts.length>3;j--){
+  const shorter=parts.filter((_,k)=>k!==j).join(', ')
+  try{validate(p,[row],[shorter]);return shorter}catch{}
+ }
+ return candidate
+}
+function validate(p,rows,titles){
+ check(Array.isArray(titles)&&titles.length===rows.length,'标题数量不符')
+ const seen={}
+ rows.forEach(({t,band},i)=>{
+  const s=titles[i], [min,max]=bands[band]
+  check(typeof s==='string'&&s.length>=min&&s.length<=max,'第 '+(i+1)+' 条须为 '+min+'–'+max+' 字符')
+  check(!banned.test(s)&&!/[|;.!?\n]| ,|,(?! [^ ])|  |[^\x20-\x7e]/.test(s)&&/^[A-Z0-9]/.test(s),'标题含禁词或格式不符')
+  check(!/shinycoco|harsin/i.test(s.replace(p.brand||'','')),'存在待确认品牌')
+  if(p.brand)check(s.split(p.brand).length<=2,'品牌重复')
+  const has=x=>s.toLowerCase().includes(x.toLowerCase())
+  const missing=missingWords(p,s)
+  check(!missing.length,'第 '+(i+1)+' 条标题缺少'+missing.map(x=>x.label+'「'+x.word+'」').join('、'))
+  if(p.holiday)check(p.holiday==='Christmas'?/christmas|xmas|holiday|festive/i.test(s):has(p.holiday),'缺少节日词')
+  const tee=t==='TEE'||t==='WASH'
+  check(!(tee?/hood|sweatshirt|pullover/i:t==='CREW'?/hood|\btee\b|t-shirt/i:/crew|round neck|\btee\b|t-shirt/i).test(s),'版型混写')
+  if(t==='WASH')check(has('Washed'),'缺少水洗工艺')
+  const terms=s.toLowerCase().match(tee?/\b(t-shirt|tee|crew neck shortsleeve|everyday top|top|shirt)\b/g:t==='CREW'?/\b(crewneck|crew neck|round neck|pullover|sweatshirt|top)\b/g:/\b(hoodie|pullover hoodie|hooded sweatshirt|pullover|sweatshirt)\b/g)||[]
+  check(new Set(terms).size>=3&&terms.length<=4,'需要 3–4 个同品类版型词')
+  const parts=s.toLowerCase().split(', '),key=[parts[0].split(terms[0])[0].trim(),terms.join('/'),parts.at(-1)]
+  check(parts.length>=3&&!(seen[t]||[]).some(a=>a.filter((v,j)=>key[j]===v).length>=2),'同批标题需至少两处不同')
+  ;(seen[t]??=[]).push(key)
+ })
+}
+return {types,stores,spec,bg,bands,plan,lengths,check,validate,banned,titleCore,repairTitle,missingWords}
+})()
+if(typeof module!=='undefined')module.exports=Rules
+</script><script>// Shared by the local service and the single-file importer. No model calls.
+const PodSelection=(()=>{
+ const {spec,banned}=typeof module==='undefined'?Rules:require('./rules')
+ const sourceUrl='https://deviantly.ai/trending/pod',feedUrl=sourceUrl+'.json'
+ const day=86400000
+ const products=new Map([['t-shirt','TEE'],['hoodie','HOOD'],['sweatshirt','CREW']])
+ const leaves={
+  '女士短袖':['TEE'],'男士T恤':['TEE'],'运动T恤':['TEE'],
+  '女士卫衣':['CREW','HOOD'],'女士毛衣与针织衫':['CREW'],
+  '男士卫衣':['CREW','HOOD'],'男士毛衣与针织衫':['CREW'],'运动外套＆卫衣':['CREW','HOOD']
+ }
+ const count=n=>Number.isSafeInteger(n)&&n>=0
+ const positive=n=>Number.isFinite(n)&&n>0
+ const clean=v=>typeof v==='string'?v.trim().slice(0,1000):''
+ const date=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().startsWith(s)
+ const sum=a=>a.reduce((n,v)=>n+v,0)
+ const reject=(x,code,rule,reason)=>({...x,status:'rejected',code,rule,reason})
+ const pending=(x,...missing)=>({...x,status:'pending',missing})
+ function sales(r,e){
+  const daily=Array.isArray(r.units_daily_14d)&&r.units_daily_14d.length===14
+   ?r.units_daily_14d.slice(-7).map(n=>count(n)?n:null):Array(7).fill(null)
+  const units7=count(r.units)?r.units:null
+  const verified=e.units3??r.units_3d
+  const history=r.audit?.history?.previous
+  let issue='',units3=null,salesMethod=''
+  const partial=daily.includes(null)
+  const needHistory=partial&&daily.slice(0,4).includes(null)&&daily.slice(-3).includes(null)&&verified==null
+  let supplemented=false
+  if(needHistory&&Array.isArray(history)&&history.length===7){
+   if(daily.some((n,i)=>n!==null&&count(history[i])&&history[i]!==n))issue='历史记录与本期逐日销量冲突'
+   else daily.forEach((n,i)=>{if(n===null&&count(history[i])){daily[i]=history[i];supplemented=true}})
+  }
+  const early=daily.slice(0,4),late=daily.slice(-3)
+  const earlySum=sum(early),lateSum=sum(late)
+  if(units7===null)issue='近 7 天销量缺失'
+  else if(!daily.includes(null)&&sum(daily)!==units7)issue='逐日合计 '+sum(daily)+' 与周销量 '+units7+' 不符'
+  else if(sum(daily)>units7)issue='已知逐日销量超过周销量'
+  else if(verified!=null&&(!count(verified)||verified>units7))issue='近 3 天销量须在 0 至 '+units7+' 之间'
+  else if(verified!=null&&(!late.includes(null)&&lateSum!==verified||lateSum>verified||
+    earlySum>units7-verified||(!early.includes(null)&&earlySum!==units7-verified)))issue='近 3 天销量与已知逐日销量冲突'
+  if(!issue){
+   if(verified!=null){units3=verified;salesMethod='同口径补录'}
+   else if(!late.includes(null)){units3=lateSum;salesMethod='近 3 天逐日合计'}
+   else if(!early.includes(null)){units3=units7-earlySum;salesMethod='周销量减前 4 天合计'}
+   else issue='逐日销量缺失，需同口径近 3 天销量'
+   if(supplemented&&salesMethod)salesMethod+='（含历史同日数据）'
+  }
+  const first=units7-units3
+  // Avoid rounding the daily averages before comparing the 0.9 and 1.1 thresholds.
+  const trend=issue?'待核':40*units3>33*first?'上升':40*units3<27*first?'下降':'持平'
+  return {daily,units7,units3,trend,issue,salesMethod}
+ }
+
+ // Independent faces. Missing templates cannot prove that all faces failed.
+ function printAreas(type,e){
+  const areas=[],unknown=[]
+  for(const t of Object.keys(spec)){
+   if(t!==type&&!Object.hasOwn(e.safe||{},t))continue
+   const [base,...max]=spec[t],safe=e.safe?.[t]
+   const needsMap=t==='CREW'||t==='WASH'
+   if(needsMap&&typeof e.flip?.[t]!=='boolean'){unknown.push(t+' 正背面序');continue}
+   const start=areas.length
+   for(let i=0;i<2;i++){
+    const id='S'+(base+i),w=safe?.[2*i],h=safe?.[2*i+1]
+    if(t==='HOOD'&&!i&&e.h>26.6&&e.h>e.w)continue
+    if(!positive(w)||!positive(h)||w>max[2*i]||h>max[2*i+1]){unknown.push(id+' 实测安全区');continue}
+    const scale=Math.min(1,(w-3)/e.w,(h-3)/e.h)
+    if(scale<=0||id==='S5'&&scale<.65)continue
+    const front=needsMap&&e.flip[t]?i===1:i===0
+    areas.push({type:t,id,face:front?'正面':'背面',width:e.w*scale,height:e.h*scale})
+   }
+   // A same-size T-shirt pair must fit the smaller measured face on both axes.
+   if(t==='TEE'&&e.sameBoth===true&&areas.length===start+2){
+    const pair=areas.slice(start)
+    const width=Math.min(...pair.map(a=>a.width)),height=Math.min(...pair.map(a=>a.height))
+    for(const a of pair)Object.assign(a,{width,height})
+   }
+  }
+  return {areas,unknown}
+ }
+
+ function evidence(r,review){
+  const fields={...r.audit?.fields}
+  const manual=review??{...r.review,exceptionDate:null}
+  for(const [k,v] of Object.entries(manual)){
+   if(v!==''&&v!=null)fields[k]=v
+  }
+  if(r.audit?.history?.exact)fields.history='file'
+  return fields
+ }
+ function seasonHints(name){
+  const rules=[[/\b(?:christmas|xmas|santa claus)\b/i,'圣诞节'],[/\bthanksgiving\b/i,'感恩节'],
+   [/\bfather['’]?s day\b/i,'父亲节'],[/\bmother['’]?s day\b/i,'母亲节'],[/\bhalloween\b/i,'万圣节'],
+   [/\bvalentine['’]?s? day\b/i,'情人节'],[/\bnew year\b/i,'新年'],[/\bsummer\b/i,'夏季'],
+   [/\bfall\b|\bautumn\b/i,'秋季'],[/\bwinter\b/i,'冬季'],[/\bspring\b/i,'春季']]
+  return rules.filter(([re])=>re.test(name)).map(([,tag])=>tag)
+ }
+ function evaluate(x,r,e,today){
+  if(!x.id)return pending(x,'缺少有效的字符串商品 ID')
+  const kind=clean(r.product_type).toLowerCase()
+  if(kind&&!x.type)return reject(x,'TYPE','版型范围','榜单类型为 '+kind+'，选品只接受短袖 T 恤、圆领卫衣和连帽卫衣。')
+  if(e.history==='file'||e.history==='design')return reject(x,'HISTORY','历史查重',e.history==='file'?'历史库已有相同文件。':'历史库已有同一图案。')
+  const leaf=clean(e.leaf)
+  Object.assign(x,sales(r,e),{leaf,holiday:e.season==='常青'?'':clean(e.season),seasonHints:seasonHints(x.name)})
+  if(leaf&&(!Object.hasOwn(leaves,leaf)||x.type&&!leaves[leaf].includes(x.type)))
+   return reject(x,'CATEGORY','三级类目','“'+leaf+'”不在该原版型的目标类目内。')
+
+  // Step 1. The public feed may abbreviate names and does not certify SKU or artwork.
+  const missing=[]
+  if(!x.type)missing.push('原版型')
+  if(!clean(e.fullTitle))missing.push('完整原标题')
+  if(!x.shop)missing.push('店铺名')
+  if(typeof e.official!=='boolean')missing.push('店铺认证')
+  if(!leaf)missing.push('三级类目')
+  if(!x.price)missing.push('价格')
+  if(!date(e.listed)||e.listed>today)missing.push('上架日期')
+  if(!/^https?:\/\/[^/\s]+(\/\S*)?$/i.test(clean(e.image)))missing.push('封面原图链接')
+  if(typeof e.extractable!=='boolean')missing.push('图案可提取性')
+  if(typeof e.black!=='boolean'||typeof e.gray!=='boolean')missing.push('黑灰 SKU')
+  if(x.issue)missing.push(x.issue)
+  if(!clean(e.season)||e.season!=='常青'&&!date(e.end))missing.push('节日或季节结束日，或确认常青')
+  // Step 1 needs a shape and an aspect ratio. A product photo is not the artwork.
+  const ratios=[e.ratio,positive(e.w)&&positive(e.h)?e.w/e.h:null,
+   positive(e.pxW)&&positive(e.pxH)?e.pxW/e.pxH:null].filter(positive)
+  if(!ratios.length)missing.push('图案形状及宽高比')
+  else if(ratios.some(v=>Math.abs(v/ratios[0]-1)>=.01))missing.push('原始像素与印花宽高比不一致')
+  else {
+   x.ratio=ratios[0]
+   x.shape=x.ratio>=1.4?'横宽型':x.ratio<1?'竖长型':'方形或近方形'
+  }
+  if(missing.length)return pending(x,...missing,...(['new','variant'].includes(e.history)?[]:['历史查重']))
+
+  // Step 2. Stop at the first failure. Do not convert an unknown into a rejection.
+  if(e.official)return reject(x,'R1','店铺认证','已确认是平台认证品牌店或官方店。')
+  if(e.complete===false)return reject(x,'R2','图案完整性','原图案不完整。')
+  if(e.complete!==true)return pending(x,'图案完整性')
+  if(!positive(e.w)||!positive(e.h))return pending(x,'R2 印花面核验需印花实际宽高（cm）')
+  const {areas,unknown}=printAreas(x.type,e)
+  if(!areas.length){
+   if(unknown.length)return pending(x,...unknown)
+   return reject(x,'R2','印花安全区','扣除每边 1.5 cm 后，所有计划印花面均无法容纳完整图案。')
+  }
+  if(!e.black||!e.gray)return reject(x,'R3','黑灰 SKU','缺少'+[!e.black?'黑色':'',!e.gray?'灰色':''].filter(Boolean).join('、')+' SKU。')
+  if(e.contrast===false)return reject(x,'R3','黑灰成图','图案无法在黑、灰两色衣身上均合格成图。')
+  if(e.contrast!==true)return pending(x,'黑灰成图可用性')
+  if(!e.extractable)return reject(x,'R4','图案提取','已核实原图案无法干净提取。')
+  if(![e.pxW,e.pxH].every(n=>count(n)&&n>0))return pending(x,'图案原始像素')
+  const required=areas.map(a=>({...a,px:[a.width,a.height].map(n=>Math.ceil(n*200/2.54-1e-9))}))
+  const faces=required.filter(a=>e.pxW>=a.px[0]&&e.pxH>=a.px[1])
+  if(!faces.length){
+   if(unknown.length)return pending(x,...unknown)
+   return reject(x,'R5','印花分辨率','原图 '+e.pxW+'×'+e.pxH+' px，未达到 200 DPI。'+required.map(a=>a.id+' 至少 '+a.px.join('×')+' px').join('，')+'。')
+  }
+  x.faces=faces
+  x.unverifiedFaces=unknown
+  x.backOnly=faces.some(f=>f.id==='S6')&&!faces.some(f=>f.id==='S5')
+
+  // Steps 3–4. The raw 21-day distance and the post-delivery window are distinct.
+  const days=x.holiday?(Date.parse(e.end)-Date.parse(today))/day:null
+  x.windowDays=days===null?null:days-11
+  let grade
+  if(x.units7>=70){
+   if(x.trend==='下降')return reject(x,'C','销量下降','近 3 天日均 '+(x.units3/3).toFixed(2)+' 件，前 4 天日均 '+((x.units7-x.units3)/4).toFixed(2)+' 件，比值低于 0.9。')
+   grade=x.trend==='上升'?'A':'A-'
+  }else{
+   if(days===null||days<21)return reject(x,'C','日均销量不足','7 天售出 '+x.units7+' 件，日均不足 10 件，'+(days===null?'常青款无远期节日窗口。':'距结束日 '+days+' 天，少于 21 天。'))
+   grade='B'
+  }
+  if(days!==null){
+   const reason=x.holiday+' 于 '+e.end+' 结束，扣除生产和物流 11 天后可售 '+x.windowDays+' 天。'
+   if(x.windowDays<=0)return reject(x,'EXPIRED','可售窗口已关闭',reason)
+   if(x.windowDays<14&&e.exceptionDate!==today)return reject(x,'RISK','高风险时效',reason+'不足 14 天，默认淘汰。')
+   if(today.slice(5)>='12-16'&&/圣诞|christmas|xmas/i.test(x.holiday))grade='B'
+  }
+  if(!['new','variant'].includes(e.history))return pending(x,'历史查重')
+  return {...x,status:'selected',grade}
+ }
+
+ function select(data,now=Date.now(),reviews={}){
+  const w=data?.window,cutoff=Date.parse(data?.data_to)
+  if(data?.market!=='US'||data.list!=='pod'||w?.days!==7||!date(w.start)||!date(w.end)||
+   Date.parse(w.end)-Date.parse(w.start)!==6*day||typeof data.data_to!=='string'||!Number.isFinite(cutoff)||
+   Math.abs(cutoff-Date.parse(w.end))>2*day||cutoff>now+3600000||
+   !Array.isArray(data.rows)||!data.rows.length||data.rows.length>1000)
+   throw Error('美区 POD 榜单为空或格式已变化，请核对数据源')
+  if(now-cutoff>3*day)throw Error('榜单数据已超过 72 小时，请等待来源更新')
+  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York'}).format(now)
+  const seen=new Map(),items=[],waiting=[],rejected=[],reserve=[],passed=[]
+  for(const [index,raw] of data.rows.entries()){
+   const r=raw||{},id=typeof r.product_id==='string'&&/^\d{15,22}$/.test(r.product_id)?r.product_id:''
+   const rank=count(r.rank)&&r.rank?r.rank:index+1
+   if(id&&seen.has(id)){
+    rejected.push(reject({id,rank,index,name:clean(r.name),shop:clean(r.shop_name),url:seen.get(id).url},'DUPLICATE','商品 ID 重复','与榜单 #'+seen.get(id).rank+' 相同，保留首次记录。'))
+    continue
+   }
+   const e=evidence(r,reviews[id])
+   const name=clean(e.fullTitle)||clean(r.name),theme=clean(r.theme),style=clean(r.design_style)
+   const core=theme&&!/^other$/i.test(theme)?theme.split(/[,(&]/)[0].trim():''
+   const audience=/\bunisex\b/i.test(name)?'Unisex':/\bgirls?\b/i.test(name)?'Girls':/\bboys?\b/i.test(name)?'Boys':
+    /\bwomens?\b/i.test(name)?'Women':/\bmens?\b/i.test(name)?'Men':'Unisex'
+   const x={source:'deviantly',id,index,rank,url:id?'https://shop.tiktok.com/view/product/'+id:'',
+    name,original:name,type:products.get(clean(r.product_type).toLowerCase()),shop:clean(e.shop)||clean(r.shop_name),theme,audience,
+    core:/^[ -~]+$/.test(core)&&!banned.test(core)?core:'',
+    style:style==='text'?'Typography':style==='illustration'?'Illustration':style==='photo'?'Photographic':'',
+    design:/christian|faith/i.test(theme)?'religion':style==='text'?'text':'graphic',
+    personalized:r.is_personalized===true,price:positive(e.price)?e.price:positive(r.price_usd)&&!r.price_flag?r.price_usd:null,
+    dataTo:data.data_to,units7:count(r.units)?r.units:null}
+   if(id)seen.set(id,x)
+   const result=evaluate(x,r,e,today)
+   if(result.holiday)result.design='festival'
+   if(result.status==='rejected')rejected.push(result)
+   else if(result.status==='pending')waiting.push(result)
+   else passed.push(result)
+  }
+  if(!seen.size)throw Error('榜单缺少有效商品 ID，请核对来源格式')
+  const order={'A':0,'A-':1,'B':2}
+  const hoodie=x=>Number(x.faces?.some(f=>f.type==='HOOD')||false)
+  const byVolume=(a,b)=>b.units7-a.units7||hoodie(b)-hoodie(a)||a.rank-b.rank
+  passed.sort((a,b)=>order[a.grade]-order[b.grade]||byVolume(a,b))
+  waiting.sort((a,b)=>Number(!!a.issue)-Number(!!b.issue)||byVolume(a,b))
+  const byLeaf=new Map(),grades={A:0,'A-':0,B:0}
+  for(const x of passed){
+   const potential=x.grade==='B',n=byLeaf.get(x.leaf)||0
+   if(potential&&n>=3){
+    rejected.push(reject(x,'B_LIMIT','B 档类目上限',x.leaf+' 已优先保留日均销量最高的 3 款 B 档商品。'))
+    continue
+   }
+   if(potential)byLeaf.set(x.leaf,n+1)
+   const full=potential?grades.B>=2:grades.A+grades['A-']>=3
+   grades[x.grade]++
+   if(full)reserve.push({...x,status:'reserve',reason:potential?'B 档当日 2 款已满':'A 和 A- 当日合计 3 款已满'})
+   else items.push(x)
+  }
+  const excluded={}
+  for(const x of rejected)excluded[x.code]=(excluded[x.code]||0)+1
+  const stats={scanned:data.rows.length,excluded,grades,selected:items.length,pending:waiting.length,rejected:rejected.length,reserve:reserve.length}
+  return {items,pending:waiting,rejected,reserve,stats,today,start:w.start,end:w.end,dataTo:data.data_to,snapshot:data}
+ }
+ return {sourceUrl,feedUrl,select,leaves,evidence}
+})()
+if(typeof module!=='undefined')module.exports=PodSelection
+</script><script>// Selection-only controls. Manual evidence stays in this browser for the current snapshot.
+let selectionTab='all',previousTab='all',reviews={}
+const labels={items:'入选',pending:'待核',reserve:'候补',rejected:'落选'}
+function batchInfo(){
+ if(!batch)return ''
+ return `<div class="feed-note"><a href="${PodSelection.sourceUrl}" target="_blank" rel="noreferrer">Deviantly ↗</a><span>${esc(batch.start)} 至 ${esc(batch.end)} · ${batch.imported?'本地导入':batch.cached?'本地缓存':'在线获取'} · ${batch.stats.scanned} 款 · 预估销量</span></div>
+ ${batch.warning?'<p class="warn">'+esc(batch.warning)+'</p>':''}`
+}
+function selectionTabs(){
+ if(!batch)return ''
+ const tabs={all:'全部',pending:'待核',items:'入选',rejected:'落选池'}
+ if(batch.reserve.length)tabs.reserve='候补'
+ if(pool.some(x=>x.manual))tabs.drafts='手动'
+ return `<div class="poolTabs" role="group" aria-label="商品池筛选">${Object.entries(tabs).map(([key,label])=>
+  `<button ${key==='rejected'?'id="rejected"':''} aria-pressed="${key===selectionTab}" aria-controls="mainCards" onclick="switchPool('${key}')">${label}<span>${poolList(key).length}</span></button>`).join('')}</div>`
+}
+function poolList(key){
+ if(!batch)return pool
+ if(key==='all')return [...batch.items,...batch.pending,...batch.reserve]
+ if(key==='drafts')return pool.filter(x=>x.manual)
+ return batch[key]
+}
+function switchPool(key){
+ if(key==='rejected'){
+  if(selectionTab==='rejected')key=previousTab
+  else previousTab=selectionTab
+ }
+ selectionTab=key
+ $('#poolTabs').innerHTML=selectionTabs()
+ cards($('.filter input').value)
+}
+function toggleCard(button){
+ const card=button.closest('.product-card'),details=card.querySelector('.item-summary')
+ const open=details.hidden
+ details.hidden=!open
+ card.classList.toggle('expanded',open)
+ button.setAttribute('aria-expanded',String(open))
+ button.setAttribute('aria-label',open?'收起商品详情':'展开商品详情')
+}
+function evidenceSummary(x){
+ const row=batch.snapshot.rows[x.index],audit=row?.audit
+ if(!audit||batch.imported)return ''
+ const e=reviewFor(x),h=audit.history
+ const color=b=>b===true?'有':b===false?'无':'待核'
+ const flags=['黑色'+color(e.black),'灰色'+color(e.gray)]
+ const history=h?.exact?'命中历史文件':h?.similar?'有 '+h.similar+' 个相似图案，请核对':
+  !h?.librarySize?'历史图库为空':h.coverMD5||h.artworkMD5?'未命中相同文件，仍需核对图案':'缺少指纹'
+ const first=h?.firstSeen?new Date(h.firstSeen).toLocaleDateString('zh-CN'):'未记录'
+ return `<div class="audit-note">
+ <b>榜单 #${x.rank} · 核对记录</b>
+ <p>${esc(x.leaf||'三级类目待核')} · ${flags.join(' / ')}</p>
+ ${audit.colors?.length?`<details><summary>原品颜色选项（${audit.colors.length}）</summary>${esc(audit.colors.join('、'))}</details>`:''}
+ ${x.seasonHints?.length&&!e.season?`<p>标题线索 · ${esc(x.seasonHints.join('、'))}，需确认是否绑定</p>`:''}
+ ${x.salesMethod?`<p>销量依据 · ${esc(x.salesMethod)}</p>`:''}
+ <p>本地首次发现 · ${esc(first)}</p>
+ <p>${h?.artworkMD5?'原图案已建指纹':h?.coverMD5?'首图已建指纹':'指纹待补'} · ${esc(history)}</p>
+ </div>`
+}
+function productInfo(x){
+ const index=x.index,failed=x.status==='rejected'
+ if(!x.status)return `<button class="soft full" onclick="start(${pool.indexOf(x)})">编辑商品</button>`
+ const canEdit=x.id&&x.type&&x.code!=='DUPLICATE'
+ const action=x.status==='pending'?'补充资料':'核对资料'
+ return `${!confirmedTitle(x)?'<p class="name-note">仅显示榜单名称，完整名称待核实。</p>':''}
+ ${failed?`<p class="fail-note"><b>落选原因 · ${esc(x.code)} · ${esc(x.rule)}</b><br>${esc(x.reason)}</p>`:''}
+ ${x.missing?`<p><b>待核原因 · ${x.missing.length} 项</b><br>${esc(x.missing.map(k=>k==='完整原标题'?'核对店铺原标题':k).join('、'))}</p>`:''}
+ ${!failed&&x.grade?`<p><b>${esc(x.grade)} 档 · ${x.windowDays===null?'常青':'可售 '+x.windowDays+' 天'}</b><br>${x.faces.map(f=>f.id+' '+f.face).join(' · ')}${x.backOnly?' · 连帽仅背印':''}
+ ${x.unverifiedFaces.length?'<br>待核 '+esc(x.unverifiedFaces.join('、')):''}${x.reason?'<br>'+esc(x.reason):''}</p>`:''}
+ ${!failed&&x.units3!=null?`<p>近 3 天 ${units(x.units3)} 件 · 趋势${esc(x.trend)}</p>`:''}
+ ${evidenceSummary(x)}
+ ${canEdit?`<button class="soft full" onclick="reviewItem(${index})">${action}</button>`:''}
+ ${x.status==='selected'?`<button class="primary full" onclick="queueOne(${index})">加入裂变池 ${icon(4,16)}</button>`:''}
+ ${x.code==='RISK'?`<button class="primary full" onclick="allowRisk(${index})">确认例外保留</button>`:''}`
+}
+function confirmedTitle(x){
+ if(!x.status)return x.name
+ const manual=reviewFor(x).fullTitle
+ return x.shopTitle||(typeof manual==='string'?manual.trim():'')
+}
+function displayTitle(x){
+ return confirmedTitle(x)||x.name||'未提供商品名称'
+}
+async function loadShopTitle(source,x){
+ if(!x.id)return
+ const info=await api('selection/title/'+x.id).catch(()=>null)
+ if(batch!==source||!info?.title)return
+ x.shopTitle=info.title
+ const card=$('#product-'+x.index)
+ if(!card){
+  const query=$('.filter input')?.value.trim().toLowerCase()
+  if(query&&x.shopTitle.toLowerCase().includes(query)&&poolList(selectionTab).includes(x))cards(query)
+  return
+ }
+ card.querySelector('.product-name').textContent=x.shopTitle
+ card.querySelector('.name-note')?.remove()
+ card.querySelector('.product-photo').setAttribute('aria-label','打开原品 · '+x.shopTitle)
+ const img=card.querySelector('img')
+ if(img)img.alt=x.shopTitle
+}
+function evidenceKey(v){
+ return 'aixp.pod.'+(v.imported?'file.':'online.')+v.dataTo
+}
+function applyBatch(v,restore=true){
+ if(restore){
+  reviews={}
+  try{reviews=JSON.parse(localStorage.getItem(evidenceKey(v)))||{}}catch{}
+ }
+ const keep=!restore?[...picked].filter(x=>x.status).map(x=>x.index):[]
+ const drafts=[...picked].filter(x=>x.manual)
+ batch={...v,...PodSelection.select(v.snapshot,Date.now(),reviews)}
+ picked.clear()
+ for(const x of [...drafts,...keep.map(itemAt)])if(x)picked.add(x)
+ pool=[...batch.items,...pool.filter(x=>x.manual)]
+ selectionTab=previousTab='all'
+ page(0)
+ if(!batch.imported&&location.protocol!=='file:'){
+  for(const key of Object.keys(labels))for(const x of batch[key])if(!confirmedTitle(x))loadShopTitle(batch,x)
+ }
+}
+function reviewFor(x){
+ return PodSelection.evidence(batch.snapshot.rows[x.index]||{},reviews[x.id])
+}
+function itemAt(index){
+ for(const key of Object.keys(labels)){
+  const item=batch[key].find(a=>a.index===index)
+  if(item)return item
+ }
+}
+function saveEvidence(x,e){
+ const previous=reviews
+ reviews={...reviews,[x.id]:e}
+ try{applyBatch(batch,false)}catch(err){reviews=previous;toast(err.message);return}
+ let suffix=''
+ try{localStorage.setItem(evidenceKey(batch),JSON.stringify(reviews))}catch{suffix=' · 仅本页有效'}
+ const result=itemAt(x.index)
+ if(result.status!=='selected')switchPool(result.status)
+ const label=result.status==='selected'?'入选 '+result.grade+' 档':result.status==='rejected'?'落选 · '+result.rule:labels[result.status]
+ toast(label+suffix)
+}
+function allowRisk(index){
+ const x=itemAt(index)
+ if(x.code==='RISK'&&confirm(x.reason+' 确认仅在本次美区日期内例外保留？')){
+  saveEvidence(x,{...reviewFor(x),exceptionDate:batch.today})
+ }
+}
+function reviewItem(index){
+ const x=itemAt(index),e=reviewFor(x)
+ const choice=(key,title,yes='是',no='否')=>sel('ev_'+key,title,{'':'待核',yes,no},e[key]===true?'yes':e[key]===false?'no':'')
+ const number=(key,title,v=e[key])=>fld('ev_'+key,title,v??'','type="number" min="0" step="any"')
+ const leaves=Object.keys(PodSelection.leaves).filter(k=>PodSelection.leaves[k].includes(x.type))
+ const templates=[x.type,...Object.keys(spec).filter(t=>t!==x.type)].map(t=>{
+  const [id,...bounds]=spec[t]
+  return `<details class="template" ${t===x.type||e.safe?.[t]?'open':''}><summary>${types[t]} · ${t===x.type?'原版型':'可选迁移'}</summary>
+  <div class="fields">${['CREW','WASH'].includes(t)?sel('ev_flip'+t,'正面对应',{'':'待核',no:'面 1',yes:'面 2'},typeof e.flip?.[t]==='boolean'?(e.flip[t]?'yes':'no'):''):''}
+  ${bounds.map((n,i)=>number(t+i,'S'+(id+Math.floor(i/2))+(i%2?' 高':' 宽')+' ≤ '+n+' cm',e.safe?.[t]?.[i])).join('')}</div></details>`
+ }).join('')
+ modal('核对选品资料',`<section id="evidence"><p>${esc(displayTitle(x))} · ${productLink(x)}</p>
+ <small>按原品填写，未知项留空。仅保存到本浏览器的同一期榜单。近 7 天预估销量 ${units(x.units7)} 件。</small>
+ <form id="reviewForm"><div class="fields">
+ <div class="wide">${fld('ev_fullTitle','核实后的完整原标题',e.fullTitle||x.shopTitle,'placeholder="请对照原品填写完整标题"')}</div>
+ ${fld('ev_shop','店铺名',x.shop)}${number('price','价格（美元）',x.price)}
+ ${sel('ev_leaf','三级类目',{'':'待核',...Object.fromEntries(leaves.map(k=>[k,k]))},e.leaf)}
+ ${fld('ev_listed','上架日期',e.listed,'type="date"')}
+ <div class="wide">${fld('ev_image','封面原图链接',e.image,'type="url" placeholder="https://…"')}</div>
+ ${sel('ev_history','历史查重',{'':'待核',new:'未重复',variant:'正常素材变体',file:'相同文件',design:'相同图案'},e.history)}
+ ${number('units3','同口径近 3 天销量',e.units3??x.units3)}
+ ${fld('ev_season','节日 / 季节（无绑定填常青）',e.season)}${fld('ev_end','结束日（常青免填）',e.end,'type="date"')}
+ ${choice('official','R1 · 认证品牌店或官方店')}${choice('complete','R2 · 图案完整')}
+ ${choice('black','R3 · 有黑色 SKU')}${choice('gray','R3 · 有灰色 SKU')}
+ ${choice('contrast','R3 · 黑灰成图均合格')}${choice('extractable','R4 · 可干净提取')}
+ <div class="wide">${number('ratio','图案宽高比（宽 ÷ 高，有原始像素或尺寸时可留空）')}</div>
+ <div class="wide"><b>后续印花核验</b><p>首次筛选只需图案宽高比。印花安全区与 200 DPI 在后续步骤核验。</p></div>
+ ${number('w','原印花宽（cm）')}${number('h','原印花高（cm）')}
+ ${number('pxW','R5 · 原始宽（px）')}${number('pxH','R5 · 原始高（px）')}
+ </div><p>工厂红线安全区 · 每边自动预留 1.5 cm。无实测数据请留空，连帽正面受限时核验背面。</p>
+ ${tick('ev_sameBoth','普通 T 恤同图同尺寸双印（按较小面验证）',e.sameBoth===true)}
+ ${templates}
+ <button class="primary full" type="submit">保存并重新筛选</button></form></section>`)
+ dialog.scrollTop=0
+ $('#reviewForm').onsubmit=event=>{
+  event.preventDefault()
+  const read=k=>val('ev_'+k),num=k=>read(k)===''?null:Number(read(k))
+  const next={safe:{},flip:{},sameBoth:on('ev_sameBoth')}
+  for(const k of ['fullTitle','shop','leaf','listed','image','season','end','history'])next[k]=read(k)
+  for(const k of ['price','units3','ratio','w','h','pxW','pxH'])next[k]=num(k)
+  for(const k of ['official','complete','black','gray','contrast','extractable'])if(read(k))next[k]=read(k)==='yes'
+  for(const t of Object.keys(spec)){
+   const bounds=[0,1,2,3].map(i=>num(t+i))
+   if(bounds.some(n=>n!==null))next.safe[t]=bounds
+   if($('#ev_flip'+t)&&read('flip'+t))next.flip[t]=read('flip'+t)==='yes'
+  }
+  // Persist edits only. Do not turn prefilled values into manual evidence on every save.
+  const auto=batch.snapshot.rows[x.index]?.audit?.fields||{}
+  for(const k of Object.keys(auto))if(next[k]===auto[k])delete next[k]
+  if(next.units3===x.units3&&x.salesMethod!=='同口径补录')delete next.units3
+  dialog.close()
+  saveEvidence(x,next)
+ }
+}
+</script><script>// Local-only product image copies. Selection evidence and original media stay unchanged.
+const picked=new Set(),tasks=[]
+let visibleProducts=[],taskTab='all',variantDB,storageWarning='',studio
+const newKey=()=>crypto.randomUUID()
+const watermarks=[
+ ['aixp','AIXP 标识','0 0 300 100','<rect x="3" y="7" width="294" height="86" rx="24" fill="#172b59" fill-opacity=".86"/><path d="M27 72 52 26H63L88 72H72L57 43 43 72Z" fill="#fff"/><path d="M51 72 58 58 65 72Z" fill="#91c4ff"/><text x="101" y="73" font-family="Arial,sans-serif" font-weight="900" font-size="63" letter-spacing="3" fill="white">AIXP</text>'],
+ ['studio','圆形印章','0 0 200 200','<circle cx="100" cy="100" r="96" fill="#365790" fill-opacity=".86"/><g fill="none" stroke="white" stroke-width="3"><circle cx="100" cy="100" r="85"/><path d="M46 70H154M46 127H154"/></g><g text-anchor="middle" font-family="Arial" font-weight="bold" fill="white"><text x="100" y="58" font-size="17" letter-spacing="3">AIXP</text><text x="100" y="112" font-size="37">STUDIO</text><text x="100" y="151" font-size="18">✦ ✦ ✦</text></g>'],
+ ['stars','星芒','0 0 200 200','<g fill="#ffb444" stroke="#b76430" stroke-width="3" stroke-linejoin="round"><path d="M85 22Q92 99 163 108Q92 114 85 190Q77 115 8 108Q78 98 85 22Z"/><path d="M157 4Q161 43 195 46Q160 51 157 88Q153 51 119 46Q153 41 157 4Z"/></g>'],
+ ['orbit','星环','0 0 220 185','<g transform="rotate(-27 110 92)"><circle cx="110" cy="92" r="69" fill="#7065d6"/><ellipse cx="110" cy="92" rx="112" ry="24" fill="none" stroke="#afa9ff" stroke-width="11"/><path fill="#e6e1ff" d="M100 31 108 54 131 62 108 70 100 93 92 70 69 62 92 54Z"/></g>'],
+ ['flower','小雏菊','0 0 200 200',Array.from({length:10},(_,i)=>`<ellipse cx="100" cy="49" rx="20" ry="43" fill="#fff4d9" stroke="#e4a766" stroke-width="2" transform="rotate(${i*36} 100 100)"/>`).join('')+'<circle cx="100" cy="100" r="35" fill="#ffad28"/><path d="M85 106Q100 123 115 106M89 94V89M111 94V89" stroke="#774615" stroke-linecap="round" stroke-width="5" fill="none"/>']
+].map(([id,name,box,body])=>({id,name,src:svg('<g opacity=".92">'+body+'</g>',box),builtIn:true}))
+const makeLayer=(asset,position=8)=>({...asset,position,opacity:60,size:asset.id==='aixp'?22:17})
+
+function pickControl(x){
+ const idx=visibleProducts.indexOf(x)
+ return `${lamp(taskFor(x)?.state)}<label class="pick-box"><input type="checkbox" aria-label="勾选 ${esc(displayTitle(x))}" ${picked.has(x)?'checked':''} onchange="pickProduct(${idx},this.checked)"><span></span></label>`
+}
+function pickProduct(index,yes){
+ const x=visibleProducts[index]
+ if(!x)return
+ if(yes)picked.add(x);else picked.delete(x)
+ updatePickBar()
+}
+function resetPicks(){
+ picked.clear()
+ document.querySelectorAll('.pick-box input').forEach(c=>c.checked=false)
+ updatePickBar()
+}
+function updatePickBar(){
+ const el=$('#pickBar')
+ if(!el)return
+ el.hidden=!picked.size
+ if(!picked.size){el.innerHTML='';return}
+ el.innerHTML=`<div class="picked-summary"><b>已选 ${picked.size} 款</b><button onclick="resetPicks()">清空</button></div>
+ <button class="primary" onclick="queuePicked()">${icon(5)}加入裂变池</button>`
+}
+function snapshotProduct(x){
+ const {src,fallback}=cardPhoto(x)
+ const label=x.status==='selected'?'入选':x.status==='rejected'?'落选':x.status==='pending'?'待核':x.status==='reserve'?'候补':x.sample?'示例':'手动'
+ return {...x,localKey:productKey(x)||newKey(),name:displayTitle(x),label,original:x.status?displayTitle(x):x.original,
+  src:src.startsWith('/api/selection/cover/')?'/api/selection/photo/'+x.id:src,thumb:src,fallback}
+}
+function queueOne(index){
+ const x=itemAt(index)
+ picked.delete(x)
+ return submitProducts([snapshotProduct(x)])
+}
+function queuePicked(){
+ if(!picked.size)return
+ const products=[...picked].map(snapshotProduct)
+ picked.clear()
+ return submitProducts(products)
+}
+
+// Store a job's exact source and layers so that a retry never stacks over an earlier PNG.
+function storageProblem(){
+ storageWarning='浏览器存储不可用或已满，请及时下载本页结果。'
+ if($('#variantStorage'))$('#variantStorage').textContent=storageWarning
+}
+function writeVariant(store,key,value){
+ if(!variantDB)return Promise.resolve()
+ return new Promise(resolve=>{
+  try{
+   const tx=variantDB.transaction(store,'readwrite'),s=tx.objectStore(store)
+   if(value==null)s.delete(key);else s.put(value,key)
+   tx.oncomplete=()=>resolve()
+   tx.onabort=()=>{storageProblem();resolve()}
+  }catch{storageProblem();resolve()}
+ })
+}
+let ready=Promise.resolve()
+function restoreVariants(){
+ if(typeof indexedDB==='undefined'){storageProblem();return}
+ ready=new Promise(resolve=>{
+  const request=indexedDB.open('aixp-watermarks',1)
+  request.onupgradeneeded=()=>{
+   request.result.createObjectStore('tasks')
+   request.result.createObjectStore('settings')
+  }
+  request.onerror=()=>{storageProblem();resolve()}
+  request.onsuccess=()=>{
+   variantDB=request.result
+   const tx=variantDB.transaction(['settings','tasks'])
+   const saved=tx.objectStore('settings').get('library'),savedTasks=tx.objectStore('tasks').getAll()
+   tx.oncomplete=()=>{
+    if(saved.result)watermarks.push(...saved.result.custom)
+    for(const t of savedTasks.result){
+     if(['running','queued'].includes(t.state)){
+      t.state='waiting'
+      if(t.aiStage==='drawing')t.aiStage='paused'
+      else if(t.aiStage==='planning')t.aiStage='ready'
+     }
+     tasks.push(t)
+    }
+    tasks.sort((a,b)=>a.created-b.created)
+    resolve()
+    updatePickBar()
+    renderTasks()
+    refreshLamps()
+   }
+   tx.onabort=()=>{storageProblem();resolve()}
+  }
+ }).catch(storageProblem)
+}
+const rememberLibrary=()=>writeVariant('settings','library',{custom:watermarks.filter(a=>!a.builtIn)})
+const saveTask=t=>writeVariant('tasks',t.key,t)
+// Processing status is independent of the selection verdict and keyed by the source product.
+const taskStates={idle:'未加入',waiting:'待设置',running:'裂变中',done:'裂变完成',failed:'裂变失败'}
+const stateHints={idle:'尚未加入裂变池',waiting:'已加入裂变池，尚未生成结果',running:'正在生成预览',done:'已生成裂变结果',failed:'处理出错，请在裂变池检查图片'}
+function productKey(p){
+ if(p.id)return 'shop:'+p.id
+ if(p.sample)return 'sample:'+p.core
+ return p.localKey
+}
+function taskFor(p){
+ const key=productKey(p)
+ return key&&tasks.findLast(t=>productKey(t.product)===key)
+}
+function lamp(state='idle'){
+ return `<span class="variant-lamp" data-state="${state}" title="${stateHints[state]}" aria-label="${stateHints[state]}">${taskStates[state]}</span>`
+}
+function refreshLamps(){
+ document.querySelectorAll('.product-card .variant-lamp').forEach((el,i)=>{
+  const x=visibleProducts[i]
+  if(x)el.outerHTML=lamp(taskFor(x)?.state)
+ })
+}
+function makeTask(product,created){
+ return {key:newKey(),created,state:'waiting',product,layers:[]}
+}
+async function submitProducts(products){
+ await ready
+ const added=[]
+ let created=Math.max(Date.now(),(tasks.at(-1)?.created||0)+1)
+ for(const product of products){
+  if(taskFor(product))continue
+  const t=makeTask(product,created++)
+  tasks.push(t)
+  added.push(t)
+ }
+ taskTab='all'
+ page(1)
+ const skipped=products.length-added.length
+ $('#joinNotice').textContent=[added.length?'已加入 '+added.length+' 款，等待单独设置':'',skipped?skipped+' 款已在池中，保留原状态':''].filter(Boolean).join(' · ')
+ await Promise.all(added.map(saveTask))
+}
+function updateTask(t,state,error=''){
+ t.state=state
+ t.error=error
+ refreshLamps()
+ renderTasks()
+ if(studio?.task===t&&$('#editorState'))$('#editorState').innerHTML=lamp(state)
+ return saveTask(t)
+}
+
+async function sourceData(p){
+ if(p.src?.startsWith('data:image/'))return p.src
+ for(const src of new Set([p.src,p.fallback])){
+  if(!src||!/^https:\/\/|^\/api\/selection\/photo\/\d+$/.test(src))continue
+  try{
+   const r=await fetch(src,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(22000)})
+   if(!r.ok)continue
+   const blob=await r.blob()
+   if(blob.size<=12*1024*1024&&/^image\/(webp|png|jpeg|avif)$/.test(blob.type))return await readFile(blob)
+  }catch{}
+ }
+ throw Error('无法读取商品首图，请重试或更换本地图片。')
+}
+function placement(layer,w,h,img){
+ const factor=Math.min(w,h)*layer.size/100/Math.max(img.width,img.height)
+ const width=img.width*factor,height=img.height*factor,pad=Math.min(w,h)*.04
+ const x=layer.position%3,y=Math.floor(layer.position/3)
+ return [x===0?pad:x===1?(w-width)/2:w-width-pad,y===0?pad:y===1?(h-height)/2:h-height-pad,width,height]
+}
+const defaults={exposure:0,crop:0,warmth:0,saturation:100}
+const controls=[
+ ['exposure','曝光',-1,1,0.1,' EV'],
+ ['crop','居中裁剪',0,20,1,'%'],
+ ['warmth','色温',-50,50,1,''],
+ ['saturation','饱和度',0,150,1,'%']
+]
+function valueText(key,v){
+ if(key==='warmth')return v===0?'原色':(v<0?'偏冷 ':'偏暖 ')+Math.abs(v)
+ return (key==='exposure'&&v>0?'+':'')+v+controls.find(a=>a[0]===key)[5]
+}
+// Work on a canvas copy. A lookup table applies exposure in linear light.
+function tonePixels(pixels,{exposure,warmth,saturation}){
+ const gain=2**exposure,s=saturation/100
+ const table=Array.from({length:256},(_,i)=>{
+  const c=i/255,linear=(c<=.04045?c/12.92:((c+.055)/1.055)**2.4)*gain
+  return 255*(linear<=.0031308?12.92*linear:1.055*linear**(1/2.4)-.055)
+ })
+ for(let i=0;i<pixels.length;i+=4){
+  const r=table[pixels[i]],g=table[pixels[i+1]],b=table[pixels[i+2]]
+  const gray=.2126*r+.7152*g+.0722*b
+  pixels[i]=gray+(r-gray)*s+warmth*.6
+  pixels[i+1]=gray+(g-gray)*s
+  pixels[i+2]=gray+(b-gray)*s-warmth*.6
+ }
+}
+function cropBox(image,crop){
+ const width=Math.max(1,Math.round(image.width*(1-crop/100)))
+ const height=Math.max(1,Math.round(image.height*(1-crop/100)))
+ return [Math.floor((image.width-width)/2),Math.floor((image.height-height)/2),width,height]
+}
+async function composeImage(data,marks,limit=0,params=defaults){
+ const image=typeof data==='string'?await loadImage(data):data
+ check(image.width&&image.height&&image.width*image.height<=32000000,'原图过大或尺寸无效，请更换图片')
+ const box=cropBox(image,params.crop)
+ const scale=limit?Math.min(1,limit/Math.max(box[2],box[3])):1
+ const canvas=document.createElement('canvas')
+ const w=canvas.width=Math.max(1,Math.round(box[2]*scale)),h=canvas.height=Math.max(1,Math.round(box[3]*scale))
+ const ctx=canvas.getContext('2d')
+ check(ctx,'浏览器无法创建画布')
+ ctx.imageSmoothingQuality='high'
+ ctx.drawImage(image,...box,0,0,w,h)
+ if(params.exposure||params.warmth||params.saturation!==100){
+  const frame=ctx.getImageData(0,0,w,h)
+  tonePixels(frame.data,params)
+  ctx.putImageData(frame,0,0)
+ }
+
+ for(const layer of marks){
+  const asset=await loadImage(layer.src)
+  ctx.globalAlpha=layer.opacity/100
+  ctx.drawImage(asset,...placement(layer,w,h,asset))
+ }
+ const png=limit?canvas.toDataURL('image/png'):await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
+ check(png&&png!=='data:,','图片导出失败，请使用较小的原图')
+ return {png,width:w,height:h}
+}
+
+async function localImage(file,asset=false){
+ check(file&&/^image\/(png|jpeg|webp)$/.test(file.type),'请使用 PNG、JPEG 或 WebP 图片')
+ check(file.size<=12*1024*1024,'单张图片不能超过 12 MB')
+ const data=await readFile(file),img=await loadImage(data)
+ check(img.width*img.height<=32000000,'图片尺寸过大，请使用 3200 万像素以内的图片')
+ if(!asset||Math.max(img.width,img.height)<=1600)return data
+ return (await composeImage(data,[],1600)).png
+}
+
+async function localProducts(input){
+ const products=[]
+ for(const file of input.files){
+  try{
+   const src=await localImage(file)
+   products.push({localKey:newKey(),name:file.name.replace(/\.[^.]+$/,''),label:'本地图片',src,thumb:src})
+  }catch(err){toast(err.message)}
+ }
+ input.value=''
+ if(products.length)submitProducts(products)
+}
+
+function variantBoard(){
+ main.innerHTML=`<section class="variant-heading line"><div><h1>裂变池</h1><p>选择一款商品设置参数，可本地调图，或先审核 AI 方案再生成。</p></div>
+ <div class="group">${job||results?'<button onclick="nav(1);if(results)showResults();else editor(current)">查看高级任务</button>':''}<button onclick="page(0)">去商品池</button>
+ <button class="soft" onclick="document.querySelector('#localProducts').click()">${icon(5)}导入商品图</button>
+ <input hidden type="file" id="localProducts" accept="image/png,image/jpeg,image/webp" multiple onchange="localProducts(this)"></div></section>
+ <p id="joinNotice" role="status"></p><p id="variantStorage" role="status">${esc(storageWarning)}</p>
+ <div id="variantTabs"></div><div id="taskGrid" class="grid"></div>
+ <section class="glass fail-section"><h3>裂变失败 <span id="failCount"></span></h3><div id="failedTasks"></div></section>`
+ renderTasks()
+}
+function switchTasks(key){taskTab=key;renderTasks()}
+function renderTasks(){
+ if(!$('#variantTabs'))return
+ const count=state=>tasks.filter(t=>t.state===state).length
+ const list=tasks.filter(t=>t.state!=='failed'&&(taskTab==='all'||t.state===taskTab)).reverse()
+ const failed=tasks.filter(t=>t.state==='failed').reverse()
+ $('#variantTabs').innerHTML=`<div class="poolTabs" role="group" aria-label="裂变状态筛选">${['all','waiting','running','done'].map(k=>
+  `<button onclick="switchTasks('${k}')" aria-pressed="${taskTab===k}">${taskStates[k]||'全部商品'}<span>${k==='all'?tasks.length:count(k)}</span></button>`).join('')}</div>`
+ $('#taskGrid').innerHTML=list.map(taskMarkup).join('')||(taskTab==='all'&&failed.length?'':`<div class="glass empty task-empty">${icon(1,45)}<h3>${taskTab==='all'?'裂变池还是空的':'暂无'+taskStates[taskTab]+'的商品'}</h3>
+ ${taskTab==='all'?'<p>在商品池批量勾选商品，也可直接导入本地图片。</p><button class="soft" onclick="page(0)">去选品 →</button>':''}</div>`)
+ $('#failCount').textContent=failed.length
+ $('#failedTasks').innerHTML=failed.map(taskMarkup).join('')||'<p>暂无失败任务</p>'
+}
+function taskMarkup(t){
+ const p=t.product,i=tasks.indexOf(t),done=t.state==='done',busy=t.state==='running'
+ const src=done?(t.bundles?.[t.latest]?.sets[0].images[0]||taskURL(t)):t.replacement||t.original||p.thumb
+ const image=`<span class="no-thumb">${src?'加载图片…':'暂无首图'}</span>${src?`<img src="${esc(src)}" alt="${esc(p.name)}" referrerpolicy="no-referrer" style="opacity:0" onload="this.style.opacity=1" onerror="this.hidden=true;this.previousElementSibling.textContent='首图暂不可用'">`:''}`
+ if(t.state==='failed')return `<article class="broken-task"><div>${image}</div><div>${lamp(t.state)}<h4>${esc(p.name)}</h4>${aiSteps(t.aiStage)}<p>${esc(t.error)}</p></div><div class="group">
+ <button onclick="taskDetail(${i})">详情</button><button onclick="openStudio(${i})">重新设置</button><button aria-label="移除失败任务" onclick="deleteTask(${i})">${icon(7,15)}</button></div></article>`
+ const action=done||busy?'taskDetail':'openStudio'
+ return `<article class="task-card glass card ${t.state}">
+ <button class="task-photo" onclick="${action}(${i})" aria-label="${done?'查看结果':busy?'查看进度':'设置裂变'} · ${esc(p.name)}">${image}</button>
+ <h3 class="product-name">${esc(p.name)}</h3>
+ <div class="task-meta">${lamp(t.state)}<span>${esc(types[p.type]||p.label)}</span></div>
+ ${aiSteps(t.aiStage)}
+ <div class="task-actions"><button onclick="taskDetail(${i})">${done?'查看结果':'详情'}</button>
+ ${busy?'<small>正在生成…</small>':`<button class="soft" onclick="openStudio(${i})">${done?'重新设置':'设置裂变'} ${icon(4,14)}</button>`}</div></article>`
+}
+function releaseURL(t){
+ const url=downloadURLs.get(t.key)
+ if(url)URL.revokeObjectURL(url)
+ downloadURLs.delete(t.key)
+}
+function deleteTask(i){
+ const t=tasks[i]
+ if(!t||t.state==='running'||!confirm('从裂变池移除该商品及本地结果？商品池和原始文件不受影响。'))return
+ tasks.splice(i,1)
+ releaseURL(t)
+ writeVariant('tasks',t.key,null)
+ if(dialog.open)dialog.close()
+ renderTasks()
+ refreshLamps()
+}
+function taskDetail(i){
+ const t=tasks[i],p=t.product
+ const image=taskURL(t)||t.replacement||t.original||p.thumb
+ modal(t.bundles?'裂变结果':t.png?'预览结果 · Demo':'商品详情',`<section class="task-detail" data-key="${t.key}">
+ ${image?`<img class="task-big" src="${esc(image)}" alt="${esc(p.name)}" referrerpolicy="no-referrer" onerror="this.hidden=true">`:''}
+ ${aiSteps(t.aiStage)} ${lamp(t.state)} ${t.png&&t.state!=='done'?'上次生成的结果':''}
+ <div class="group">${t.png?`<a class="btn primary" href="${taskURL(t)}" download="${fileName(t)}">下载 PNG</a>`:''}
+ ${t.state==='running'?'正在生成…':`<button class="soft" onclick="dialog.close();openStudio(${i})">${t.state==='waiting'?'设置裂变':'重新设置'}</button>
+ <button class="remove-task" onclick="deleteTask(${i})">移出裂变池</button>`}</div>
+ <h3>${esc(p.name)}</h3>
+ <p>${esc([p.shop,p.label,types[p.type],p.units7!=null?'7 天预估 '+units(p.units7)+' 件':'',p.units3!=null?'3 天预估 '+units(p.units3)+' 件':'',p.trend,p.grade&&p.grade+' 档'].filter(Boolean).join(' · '))}
+ ${p.url?' · '+productLink(p):''}</p>
+ ${p.id?`<p>商品 ID ${esc(p.id)} · 榜单 #${esc(p.rank)}${p.price?' · $'+esc(p.price):''}${p.leaf?' · '+esc(p.leaf):''}</p>`:''}
+ ${p.reason||p.missing?`<p class="source-review">${esc(p.label+'原因 · '+(p.reason||p.missing.join('、')))}</p>`:''}
+ ${aiResults(t)} ${t.error?`<p class="fail-note">${esc(t.error)}</p>`:''}
+ ${t.png?`<p>${t.params?'标准裂变 · '+controls.map(([k,n])=>n+' '+valueText(k,t.params[k])).join(' · '):'历史水印副本'} · ${t.width} × ${t.height} px</p>
+ ${t.layers.length?`<p>水印 · ${esc(t.layers.map(a=>a.name).join('、'))}</p>`:''}<small>仅供预览，未完成生产素材质检。</small>`:''}
+</section>`)
+}
+
+// Keep binary PNGs in IndexedDB and reuse one short URL for both preview and download.
+const downloadURLs=new Map()
+function taskURL(t){
+ if(!t.png||typeof t.png==='string')return t.png
+ if(!downloadURLs.has(t.key))downloadURLs.set(t.key,URL.createObjectURL(t.png))
+ return downloadURLs.get(t.key)
+}
+
+function fileName(t){return 'AIXP-'+(t.product.id||'image')+'-'+t.key.slice(0,8)+'.png'}
+
+const positionNames=['左上','上方','右上','左侧','居中','右侧','左下','下方','右下']
+// SOP 5.2–5.5. Only the regular image adjustment demo has a handler.
+const directions=['标准裂变','跨版型','二创']
+function adjustmentInputs(params){
+ return controls.map(([key,title,min,max,step])=>`<label class="adjust-row" for="edit-${key}">${title}<output id="value-${key}">${valueText(key,params[key])}</output>
+ <input id="edit-${key}" type="range" min="${min}" max="${max}" step="${step}" value="${params[key]}" oninput="editValue('${key}',+this.value)"></label>`).join('')
+}
+function openStudio(index){
+ const t=tasks[index]
+ if(!t||t.state==='running')return
+ const p=t.product,settings=t.draft||t
+ const draft=settings.layers.map(a=>({...a}))
+ const assets=[...watermarks]
+ for(const l of draft)if(!assets.some(a=>a.id===l.id))assets.push(l)
+ const s=studio={task:t,draft,active:draft[0]?.id,assets,params:{...defaults,...settings.params},revision:0,read:0}
+ window.scrollTo(0,0)
+ main.innerHTML=`<section id="markStudio">
+ <div class="line studio-header"><div class="group"><button onclick="page(1)">‹ 裂变池</button><h2>裂变设置</h2><span id="editorState">${lamp(t.state)}</span></div>
+ <div id="aiProgress" hidden></div><img id="compactPreview" alt="调图预览" hidden><button id="generateResult" class="primary" disabled onclick="generateResult()">${icon(3)}生成预览图</button></div>
+ <div class="studio-grid">
+ <section class="glass mark-preview"><div class="line"><h3>图片预览</h3><div class="compare"><button aria-pressed="false" onclick="compareImage(true)">原图</button><button aria-pressed="true" onclick="compareImage(false)">调整后</button></div></div>
+ <div class="preview-area"><img id="markPreview" alt="当前商品预览" hidden><p id="previewHint">正在读取商品首图…</p></div>
+ <div class="line preview-meta"><small id="previewSize"></small><div class="group"><button id="useOriginal" class="import-link" onclick="readSource(studio,null,true)" hidden>恢复原图</button><label class="btn change-source">更换图片<input hidden type="file" accept="image/png,image/jpeg,image/webp" onchange="readSource(studio,this.files[0]);this.value=''"></label></div></div>
+ <h3 id="previewLabel" title="${esc(p.name)}">${esc(p.name)}</h3>
+ <p id="editError" role="alert"></p><button id="reloadPhoto" hidden onclick="readSource(studio)">重试读取</button>
+ <p id="variantStorage" role="status">${esc(storageWarning)}</p></section>
+ <section class="glass mark-controls">
+ <h3>裂变方向</h3>
+ <div class="directions" role="radiogroup" aria-label="裂变方向">${directions.map((name,i)=>`<label><input type="radio" name="direction" value="${i}" onchange="chooseDirection(${i})" ${i?((location.protocol==='file:'||!['127.0.0.1','localhost'].includes(location.hostname))?'disabled':''):'checked'}><b>${name}</b><small>${i?((location.protocol==='file:'||!['127.0.0.1','localhost'].includes(location.hostname))?'需本地服务':i===1?'保留图案':'两套待测'):'本地调图'}</small></label>`).join('')}</div>
+ <div id="aiControls" hidden></div><div id="localControls"><div class="line edit-heading"><h3>基础调图 <span class="tag">Demo</span></h3><button class="import-link" onclick="resetEdits()">恢复默认</button></div>
+ <div id="adjustments">${adjustmentInputs(s.params)}</div>
+ <small class="edit-help">裁剪按原比例缩小画面范围。色温和饱和度作用于整张图片，请核对主体是否完整。</small>
+ <details class="optional-marks"><summary>水印与图案 <span id="layerCount"></span></summary>
+ <div class="line"><h3>水印素材库</h3>
+ <button class="soft" onclick="document.querySelector('#assetImport').click()">${icon(5,16)}导入素材</button></div>
+ <input type="file" id="assetImport" hidden multiple accept="image/png,image/jpeg,image/webp" onchange="importMarks(this)">
+ <p>点击素材可多选或取消，支持 PNG、JPEG、WebP。</p>
+ <div id="assetTiles"></div><div id="layerEditor"></div><p id="assetError" role="alert"></p></details>
+ <p class="demo-note">${t.png?'再次生成会更新已保存的预览图，原图保留。':'仅生成本地预览副本，保留原图。'}未制作标准黑灰主图或生产印花文件。</p></div>
+ </section></div></section>`
+ if(typeof IntersectionObserver!=='undefined'){
+  s.observer=new IntersectionObserver(([entry])=>{
+   if(studio===s)$('#compactPreview').hidden=entry.boundingClientRect.bottom>45
+  },{rootMargin:'-45px 0px 0px 0px'})
+  s.observer.observe($('.preview-area'))
+ }
+ renderMarks()
+ return readSource(s).then(()=>{
+  if(studio===s&&(t.pendingAI||t.aiStage==='planError')&&location.protocol!=='file:'){
+   const index=(t.aiMode||t.pendingAI?.mode)==='cross'?1:2
+   $('input[name=direction][value="'+index+'"]').checked=true
+   chooseDirection(index)
+  }
+ })
+}
+function editValue(key,value){
+ studio.params[key]=value
+ $('#value-'+key).textContent=valueText(key,value)
+ previewMarks()
+}
+function resetEdits(){
+ studio.params={...defaults}
+ studio.draft=[]
+ studio.active=null
+ $('#adjustments').innerHTML=adjustmentInputs(studio.params)
+ renderMarks()
+}
+function rememberDraft(s){
+ if(s.busy)return
+ s.task.draft={params:{...s.params},layers:s.draft.map(a=>({...a}))}
+ clearTimeout(s.timer)
+ s.timer=setTimeout(()=>{s.timer=null;saveTask(s.task)},250)
+}
+function leaveStudio(){
+ if(!studio)return
+ studio.observer?.disconnect()
+ if(studio.timer){
+  clearTimeout(studio.timer)
+  saveTask(studio.task)
+ }
+ studio=null
+}
+async function readSource(s,file,restore=false){
+ if(!s||s.busy)return
+ const read=++s.read
+ s.revision++
+ s.image=null
+ s.preview=null
+ $('#compactPreview').removeAttribute('src')
+ $('#generateResult').disabled=true
+ $('#editError').textContent=''
+ $('#reloadPhoto').hidden=true
+ $('#markPreview').hidden=true
+ $('#previewHint').hidden=false
+ $('#previewHint').textContent='正在读取图片…'
+ $('#previewSize').textContent=''
+ try{
+  const t=s.task
+  const data=file?await localImage(file):(!restore&&t.replacement)||t.original||await sourceData(t.product)
+  const image=await loadImage(data)
+  check(image.width&&image.height&&image.width*image.height<=32000000,'图片尺寸无效或过大，请选择 3200 万像素以内的图片。')
+  if(studio!==s||read!==s.read)return
+  s.image=image
+  s.data=data
+  if(file||restore){delete t.aiStage;delete t.pendingAI;if(s.mode)setStage(s,'ready');s.plan=null;if(s.mode)$('#aiPlan').innerHTML=''}
+  if(file)t.replacement=data
+  else if(restore)delete t.replacement
+  if(!t.replacement)t.original=data
+  $('#useOriginal').hidden=!t.replacement
+  if((t.state==='failed'&&!t.pendingAI&&!t.aiStage)||file||restore)updateTask(t,'waiting')
+  else saveTask(t)
+  return previewMarks()
+ }catch(e){
+  if(studio===s&&read===s.read)showEditError(s,e)
+ }
+}
+function showEditError(s,e){
+ const message=e.message||'图片处理失败，请更换图片后再试。'
+ updateTask(s.task,'failed',message)
+ $('#editError').textContent=message
+ $('#reloadPhoto').hidden=false
+ $('#generateResult').disabled=true
+ $('#markPreview').hidden=true
+ $('#previewHint').hidden=false
+ $('#previewHint').textContent='无法预览，请重试或更换图片'
+}
+function compareImage(original){
+ const s=studio
+ if(!s?.image||!s.preview)return
+ document.querySelectorAll('.compare button').forEach((btn,i)=>btn.setAttribute('aria-pressed',String(original===(i===0))))
+ $('#compactPreview').src=$('#markPreview').src=original?s.data:s.preview
+ const [,,w,h]=cropBox(s.image,original?0:s.params.crop)
+ $('#previewSize').textContent=w+' × '+h+' px'
+}
+async function previewMarks(){
+ const s=studio,rev=++s.revision
+ if(s.busy)return
+ rememberDraft(s)
+ if(!s.image)return
+ $('#generateResult').disabled=true
+ try{
+  await new Promise(resolve=>requestAnimationFrame(resolve))
+  if(studio!==s||s.revision!==rev)return
+  const result=await composeImage(s.image,s.draft.map(l=>({...l})),850,{...s.params})
+  if(studio!==s||s.revision!==rev)return
+  s.preview=result.png
+  compareImage(!!s.mode)
+  $('#markPreview').hidden=false
+  $('#previewHint').hidden=true
+  $('#editError').textContent=''
+  $('#reloadPhoto').hidden=true
+  $('#generateResult').disabled=false
+ }catch(e){if(studio===s&&s.revision===rev)showEditError(s,e)}
+}
+async function generateResult(){
+ const s=studio
+ if(!s?.image||!s.preview||s.busy||$('#generateResult').disabled||!$('input[name=direction][value="0"]').checked)return
+ const t=s.task,params={...s.params},marks=s.draft.map(a=>({...a}))
+ s.busy=true
+ clearTimeout(s.timer)
+ delete t.aiStage
+ $('#generateResult').disabled=true
+ $('#generateResult').textContent='生成中…'
+ $('#markStudio').inert=true
+ await updateTask(t,'running')
+ try{
+  const result=await composeImage(s.image,marks,0,params)
+  releaseURL(t)
+  Object.assign(t,result,{params,layers:marks,latest:'standard'})
+  delete t.draft
+  await updateTask(t,'done')
+ }catch(e){
+  await updateTask(t,'failed',e.message||'图片导出失败，请更换原图。')
+ }
+ const i=tasks.indexOf(t)
+ if(studio===s){
+  if(t.state==='done'){
+   taskTab='all'
+   page(1)
+   taskDetail(i)
+  }else{
+   s.busy=false
+   $('#markStudio').inert=false
+   $('#generateResult').disabled=false
+   $('#generateResult').textContent='重新生成'
+   $('#editError').textContent=t.error
+  }
+ }else if(dialog.open&&$('.task-detail')?.dataset.key===t.key)taskDetail(i)
+}
+
+function toggleMark(i){
+ const a=studio.assets[i],d=studio.draft,prior=d.findIndex(l=>l.id===a.id)
+ if(prior>=0){
+  d.splice(prior,1)
+  if(studio.active===a.id)studio.active=d.at(-1)?.id
+ }else{
+  d.push(makeLayer(a,[8,0,2,6,4,1,7,3,5].find(p=>!d.some(l=>l.position===p))??4))
+  studio.active=a.id
+ }
+ renderMarks()
+}
+async function importMarks(input){
+ const state=studio,errors=[]
+ for(const file of input.files){
+  try{
+   const src=await localImage(file,true)
+   if(studio!==state||state.busy)return
+   const asset={id:newKey(),src,name:file.name.replace(/\.[^.]+$/,'')}
+   watermarks.push(asset)
+   state.assets.push(asset)
+   toggleMark(state.assets.length-1)
+  }catch(err){errors.push(file.name+' · '+err.message)}
+ }
+ if(state!==studio)return
+ input.value=''
+ $('#assetError').textContent=errors.join('；')
+ rememberLibrary()
+}
+function removeMark(i){
+ const a=studio.assets[i]
+ if(a.builtIn||!confirm('从素材库移除这个素材？已生成的图片会保留。'))return
+ if(studio.draft.some(l=>l.id===a.id))toggleMark(i)
+ studio.assets.splice(i,1)
+ const ix=watermarks.findIndex(m=>m.id===a.id)
+ if(ix!==-1)watermarks.splice(ix,1)
+
+ rememberLibrary()
+ renderMarks()
+}
+function renderMarks(){
+ const {draft,active,assets}=studio
+ $('#assetTiles').innerHTML=assets.map((a,i)=>`<div class="mark-tile"><button aria-pressed="${draft.some(l=>l.id===a.id)}" onclick="toggleMark(${i})"><span><img src="${esc(a.src)}" alt=""></span><small>${esc(a.name)}</small></button>
+ ${a.builtIn?'':`<button class="remove-mark" aria-label="移除素材 ${esc(a.name)}" onclick="removeMark(${i})">×</button>`}</div>`).join('')
+ const a=draft.find(l=>l.id===active)
+
+ $('#layerCount').textContent=draft.length?draft.length+' 个图层':'未添加'
+ $('#layerEditor').innerHTML=!a?'<p>未添加水印，直接使用调整后的图片。</p>':`<div class="layer-tabs">${draft.map((l,i)=>`<button aria-pressed="${a===l}" onclick="studio.active=studio.draft[${i}].id;renderMarks()">${esc(l.name)}</button>`).join('')}</div>
+ <div class="layer-settings"><div><b>位置</b><div class="anchor-grid">${positionNames.map((n,i)=>`<button aria-label="${n}" title="${n}" aria-pressed="${i===a.position}" onclick="adjustMark('position',${i});renderMarks()"></button>`).join('')}</div></div>
+ <div>${[['opacity','不透明度',5,100],['size','大小',5,80]].map(([key,title,min,max])=>`<label>${title}<output id="mark-${key}">${a[key]}%</output><input type="range" min="${min}" max="${max}" value="${a[key]}" oninput="adjustMark('${key}',+this.value)"></label>`).join('')}</div></div>`
+ previewMarks()
+}
+function adjustMark(key,value){
+ studio.draft.find(l=>l.id===studio.active)[key]=value
+ if(key!=='position')$('#mark-'+key).textContent=value+'%'
+ previewMarks()
+}
+
+function aiSteps(stage){
+ if(!stage)return ''
+ const states={
+  ready:['待规划','待生图'],planning:['规划中','待生图'],planned:['规划完成','待确认'],
+  drawing:['规划完成','生图中'],done:['规划完成','生图完成'],
+  planError:['规划失败','待生图'],drawError:['规划完成','生图失败'],
+  paused:['规划完成','生图暂停']
+ }
+ return '<div class="ai-steps" role="status">'+states[stage].map(label=>{
+  const color=label.endsWith('中')?'blue':label.endsWith('完成')?'green':label.endsWith('失败')?'red':'gray'
+  return `<span class="${color}">${label}</span>`
+ }).join('')+'</div>'
+}
+function stageFor(t,mode){
+ return t.aiMode===mode&&t.aiStage?t.aiStage:t.pendingAI?.mode===mode?'planned':t.bundles?.[mode]?'done':'ready'
+}
+function setStage(s,stage){
+ s.task.aiStage=stage;s.task.aiMode=s.mode
+ if(studio===s&&$('#aiProgress'))$('#aiProgress').innerHTML=aiSteps(stage)
+}
+function chooseDirection(n){
+ const s=studio
+ if(!s||s.busy)return
+ s.plan=null
+ s.mode=n===1?'cross':n===2?'remix':''
+ $('#aiProgress').hidden=!n
+ $('#aiProgress').innerHTML=n?aiSteps(stageFor(s.task,s.mode)):''
+ $('#localControls').hidden=!!n
+ $('#aiControls').hidden=!n
+ $('#generateResult').hidden=!!n
+ $('.compare').hidden=!!n
+ compareImage(!!n)
+ if(!n)return
+ const p=s.task.product,remix=n===2
+ const source=p.source||'manual'
+ const options=(obj,value)=>Object.entries(obj).map(([k,v])=>`<option value="${k}" ${k===value?'selected':''}>${v}</option>`).join('')
+ $('#aiControls').innerHTML=`<form id="aiInputs">
+ <h3>${remix?'原版型 · 两套待测':'同图案 · 按店铺迁移'}</h3>
+ <p>${remix?'分别改变造型与构图，保留原品主题和版型。':'每个店铺和目标版型生成一套，沿用同一份印花。'}每套含英文标题和黑灰主图。</p>
+ <div class="fields"><label>原版型<select name="type">${options({TEE:types.TEE,CREW:types.CREW,HOOD:types.HOOD},p.type)}</select></label>
+ <label>商品来源<select name="source">${options({manual:'手动 / 示例',deviantly:'Deviantly 榜单',rank:'销量榜单',shop:'店铺'},source)}</select></label></div>
+ <div id="aiSlots"></div>
+ <details><summary>主题与实物信息</summary>
+ ${[['core','英文核心词'],['style','英文风格'],['audience','英文受众'],['holiday','英文节日']].map(([k,label])=>`<label>${label}<input name="${k}" value="${esc(k==='core'?Rules.titleCore(p.name,p.core):p[k]||'')}" placeholder="未填写时由模型判断"></label>`).join('')}
+ <label>补充要求<textarea name="notes" maxlength="1200" placeholder="需要保留的文字、实物细节或创作要求"></textarea></label>
+ <label>追加白款 · 可选<input name="white" placeholder="实物采样色，如 #F6F4EF"></label></details>
+ <div class="fields"><label>印花面<select name="face">${options({front:'正面',back:'背面',both:'正背双面'},p.face)}</select></label>
+ <label>图案宽度（cm）<input name="w" type="number" min="0.1" step="any" max="200" required value="${Number(p.w)||20}"></label></div>
+ <label id="aiHeight">图案高度（cm）<input name="h" type="number" min="0.1" step="any" max="200" value="${Number(p.h)||20}" required></label>
+ ${remix?'<label class="aiTick"><input name="verified" type="checkbox" required>原版型已经通过印花校验，来源为榜单或店铺</label>':`<label class="aiTick"><input name="production" type="checkbox">使用独立透明印花及实测安全区</label>
+ <div id="aiFactory" hidden><label>透明 PNG 印花<input name="art" type="file" accept="image/png"></label><small>按印花宽度等比计算高度。填入红线内尺寸，每边另扣 1.5 cm。</small><div id="aiBounds"></div></div>`}
+ <p class="demo-note">未提供独立印花与实测模板时仅生成视觉样稿。默认尺寸用于预估，二创新图案需另行抠图并复核印刷尺寸。</p>
+ <label class="aiTick"><input name="rights" type="checkbox" required>已确认图案使用权、实物信息及印花面</label>
+ <small id="aiModels">正在读取模型配置…</small>
+ <button class="primary full" type="submit">分析原图并制定方案</button></form>
+ <div id="aiMessage" role="status"></div><section id="aiPlan"></section>`
+ const form=$('#aiInputs'),f=form.elements
+ function slots(){
+  if(remix)return
+  $('#aiSlots').innerHTML=Object.entries(types).filter(([t])=>t!==f.type.value).map(([t,label])=>`<fieldset><legend>${label}</legend>${Object.entries(stores).filter(([,ts])=>ts.includes(t)).map(([store])=>`<label class="aiTick"><input type="checkbox" name="slot" value="${store}/${t}">${store}</label>`).join('')}</fieldset>`).join('')+`<label class="aiTick"><input type="checkbox" name="second">水洗棉已通过 7 天测试，可分配第二家店</label>`
+  for(const el of form.querySelectorAll('[name=slot]'))el.onchange=bounds
+  bounds()
+ }
+ function bounds(){
+  const chosen=new Set(new FormData(form).getAll('slot').map(k=>k.split('/')[1]))
+  for(const t of Object.keys(types)){
+   const old=$('#factory'+t)
+   if(old){old.hidden=!chosen.has(t);continue}
+   if(chosen.has(t))$('#aiBounds').insertAdjacentHTML('beforeend',`<section id="factory${t}"><b>${types[t]}</b>
+   ${['CREW','WASH'].includes(t)?`<label>正面对应<select name="flip${t}"><option value="">请选择</option><option value="1">面 1</option><option value="2">面 2</option></select></label>`:''}
+   <div class="fields">${spec[t].slice(1).map((v,i)=>`<label>S${spec[t][0]+Math.floor(i/2)} ${i%2?'高':'宽'} (cm)<input type="number" step="any" name="${t}${i}" placeholder="上限 ${v}"></label>`).join('')}</div></section>`)
+  }
+ }
+ slots();f.type.onchange=slots
+ if(!remix)f.production.onchange=()=>{$('#aiFactory').hidden=!f.production.checked;$('#aiHeight').hidden=f.production.checked;f.h.disabled=f.production.checked}
+ form.oninput=()=>{$('#aiPlan').innerHTML='';$('#aiMessage').textContent='';s.plan=null}
+ form.onsubmit=e=>{e.preventDefault();prepareAI(s,form)}
+ api('status').then(v=>{
+  if(!form.isConnected)return
+  const m=v.models
+  $('#aiModels').textContent='读图 '+m.vision.model+' → 规划 '+m.llm.model+' → 出图 '+m.edit.model+'。分析会发送参考图和商品资料，最多 4 次模型请求，按服务商计费。'
+ }).catch(()=>{if(form.isConnected)$('#aiModels').textContent='请使用本地 Node 工作台并配置模型。'})
+ const saved=s.task.pendingAI
+ if(saved?.mode===s.mode&&saved.sourceImage===s.data){
+  s.plan=saved
+  for(const k of ['type','source','core','style','audience','holiday','notes','white','face','w','h']){
+   if(f[k]&&saved.input[k]!=null)f[k].value=saved.input[k]
+  }
+  slots()
+  for(const el of form.querySelectorAll('[name=slot]'))el.checked=saved.sets.some(r=>el.value===r.store+'/'+r.t)
+  if(!remix)bounds()
+  f.rights.checked=true
+  if(remix)f.verified.checked=true
+  $('#aiMessage').textContent='已恢复上次方案。可直接继续生成，重新分析时请重新确认参数和附件。'
+  showAIPlan(s)
+ }
+}
+async function prepareAI(s,form){
+ if(s.busy)return
+ if(!s.image){$('#aiMessage').textContent='请先加载商品图片或更换图片';return}
+ const f=form.elements,d=new FormData(form),p=s.task.product
+ const input={...Object.fromEntries(d),type:f.type.value,name:p.name,id:p.id,mode:s.mode,design:p.design,slots:d.getAll('slot'),w:+f.w.value,h:+f.h.value,rights:f.rights.checked,verified:!!f.verified?.checked,production:!!f.production?.checked,second:!!f.second?.checked,safe:{},flip:{}}
+ delete input.art
+ s.busy=true;$('#markStudio').inert=true
+ const msg=$('#aiMessage')
+ try{
+  if(s.task.pendingAI&&!confirm('重新分析将替换尚未完成的方案及其中的图片，继续吗？'))return
+  if(s.mode==='remix')check(input.source!=='manual','二创仅用于已核实的榜单或店铺原品')
+  else{
+   if(input.production){
+    const file=f.art.files[0]
+    check(file?.type==='image/png'&&file.size<=12*1024*1024,'请选择不超过 12 MB 的透明印花 PNG')
+    input.art=await readFile(file)
+    const art=await checkTransparent(input.art)
+    input.h=input.w*art.height/art.width
+    for(const k of input.slots){
+     const t=k.split('/')[1]
+     if(f['flip'+t])check(f['flip'+t].value,'请确认正面对应的模板编号')
+     input.flip[t]=f['flip'+t]?.value==='2'
+     input.safe[t]=[0,1,2,3].map(i=>+f[t+i].value)
+    }
+   }
+   plan(input,input.production)
+  }
+  input.photo=(await composeImage(s.image,[],1440)).png
+  msg.textContent='正在识别图案、规划构图并校验标题…'
+  setStage(s,'planning')
+  await updateTask(s.task,'running')
+  const result=await api('variants',input)
+  s.plan={...result,sourceImage:s.data,photo:input.photo,originalArt:input.art,colors:['#1C1C1C','#9C9C9C',...(input.white?[input.white]:[])]}
+  s.task.pendingAI=s.plan;setStage(s,'planned');await updateTask(s.task,'waiting')
+  if(studio===s){msg.textContent='';showAIPlan(s);$('#aiPlan').scrollIntoView({block:'nearest'})}
+ }catch(e){msg.textContent=e.message;if(input.photo){setStage(s,'planError');await updateTask(s.task,'failed',e.message)}}
+ finally{s.busy=false;if(studio===s)$('#markStudio').inert=false}
+}
+function showAIPlan(s){
+ const a=s.plan,remix=a.mode==='remix'
+ const count=a.sets.reduce((n,r)=>n+a.colors.length-(r.images?.length||0)+(remix&&!r.art?1:0),0)+(remix||a.originalArt||a.sets[0].art?0:1)
+ $('#aiPlan').innerHTML=`<h3>${remix?'二创待测':'跨版型'} · ${a.sets.length} 套</h3>
+ <p>${esc(a.summary)}</p><details><summary>原图识别结果</summary><p>${esc(a.vision)}</p></details>
+ ${a.sets.map(r=>`<details open><summary>${r.store} · ${types[r.t]}</summary><small>${faceText(r)}</small><p>${esc(r.title)}</p><p>${esc(r.design)}</p><p>${esc(r.prompt)}</p></details>`).join('')}
+ <p>${a.production?'已校验源图尺寸与安全区，成图待复核。':'视觉样稿 · 不含生产印花。'}将向 ${esc(a.models.edit.model)} 发送参考图和提示词，预计再调用 ${count} 次，可能产生费用。</p>
+ <button class="primary full" onclick="renderAI()">确认生成 · ${count} 次出图</button>`
+}
+function faceText(r){return r.faces.map(f=>f.id+' '+f.face+' '+f.w+' × '+f.h+' cm').join(' / ')}
+async function aiBinary(path,body){
+ const res=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+ if(!res.ok)throw Error((await res.json().catch(()=>null))?.error||'本地服务异常 HTTP '+res.status)
+ return res.blob()
+}
+async function renderAI(){
+ const s=studio,a=s?.plan,t=s?.task
+ if(!a||s.busy||t.pendingAI!==a)return
+ const msg=$('#aiMessage')
+ s.busy=true;$('#markStudio').inert=true
+ setStage(s,'drawing')
+ await updateTask(t,'running')
+ try{
+  const config=(await api('status')).models.edit
+  check(config.model===a.models.edit.model&&config.provider===a.models.edit.provider,'出图模型已变更，请重新制定方案')
+  const remix=a.mode==='remix'
+  async function draw(prompt,images){
+   const blob=await aiBinary('models/edit',{prompt,images})
+   const src=await readFile(blob)
+   await loadImage(src)
+   return src
+  }
+  for(const [i,r] of a.sets.entries()){
+   msg.textContent='第 '+(i+1)+' 套 · 正在制作图案…'
+   if(!r.art){
+    r.art=a.originalArt||(!remix&&a.sets[0].art)||await draw((remix?'生成全新独立图案，显著改变原图案。':'只提取原印花，保持原图案、拼写、配色、比例完全一致，修复衣身褶皱干扰。')+'只输出一枚平面图案，不含衣物、人体、阴影、水印或边框。'+r.design,[a.photo])
+    if(remix&&i&&r.art===a.sets[0].art){delete r.art;throw Error('两套图案完全重复，请重试第二套')}
+    await saveTask(t)
+   }
+   r.images??=[]
+   while(r.images.length<a.colors.length){
+    const j=r.images.length,color=a.colors[j]
+    msg.textContent='第 '+(i+1)+' 套 · 正在生成'+['黑','灰','白'][j]+'款主图…'
+    const prompt=r.prompt+'\n必须执行以下约束。第一张是唯一印花依据，第二张仅参考原商品的摄影底型，忽略其图案和衣型。'+(j?'第三张是同套黑款，请保持构图和图案完全一致，仅替换衣身颜色。':'')+'制作一张 1:1 商品摄影主图，目标为'+types[r.t]+'，衣身基色 '+color+'，正背同框。严格按 '+faceText(r)+' 印制，未列面保持素面。完整保留第一张图案的全部细节和文字，等比缩放，图案外底色不印制。四边预留 1.5 cm，避开领口袖笼和下摆。不得绘制编号、辅助线、文字说明或水印。衣身完整，面料真实，自然柔光。'
+    r.sentPrompts??=[];r.sentPrompts[j]=prompt
+    const src=await draw(prompt,[r.art,a.photo,...r.images.slice(0,1)])
+    check(!a.sets.some(x=>x.images?.includes(src)),'生成了完全重复的主图，请重试当前颜色')
+    r.images.push(src);await saveTask(t)
+   }
+  }
+  const {sourceImage,photo,originalArt,...bundle}=a
+  t.bundles??={};t.bundles[a.mode]=bundle;t.latest=a.mode
+  delete t.pendingAI
+  setStage(s,'done')
+  await updateTask(t,'done')
+  if(dialog.open&&$('.task-detail')?.dataset.key===t.key)taskDetail(tasks.indexOf(t))
+  if(studio===s){taskTab='all';page(1);taskDetail(tasks.indexOf(t))}
+ }catch(e){
+  setStage(s,'drawError')
+  await updateTask(t,'failed',e.message)
+  if(studio===s){msg.textContent=e.message+'。已保留完成的步骤。';showAIPlan(s);msg.scrollIntoView({block:'center'})}
+ }finally{s.busy=false;if(studio===s)$('#markStudio').inert=false}
+}
+function aiResults(t){
+ return Object.values(t.bundles||{}).map(a=>`<section class="ai-result"><h3>${a.mode==='cross'?'跨版型':'二创 · 待测'} · ${a.sets.length} 套</h3>
+ <small>${a.production?'含实测尺寸印花，需核对工厂模板':'视觉样稿，缺少可生产的透明印花及最终尺寸复核'}。请复核图案、拼写、色差与实物一致性。</small>
+ ${a.sets.map((r,i)=>`<h4>${r.store} · ${types[r.t]}</h4><small>${faceText(r)}</small><p>${esc(r.title)}</p><div class="ai-images">${[...r.images,r.art].map((src,j)=>`<a href="${src}" download="${i+1}-${j===r.images.length?'图案':['黑','灰','白'][j]}.${src.startsWith('data:image/jpeg')?'jpg':'png'}"><img src="${src}">${j===r.images.length?'图案':['黑款','灰款','白款'][j]} ↓</a>`).join('')}</div>
+ <details><summary>查看方案与提示词</summary><p>${esc(r.design)}</p><p>${esc(r.prompt)}</p></details>`).join('')}
+ ${!a.production?printUpload(a,t):''}
+ <button class="soft full" onclick="downloadAI(${tasks.indexOf(t)},'${a.mode}',this)">下载本组 ZIP</button></section>`).join('')
+}
+async function downloadAI(i,mode,button){
+ button.disabled=true
+ try{
+  const blob=await aiBinary('archive',tasks[i].bundles[mode]),link=document.createElement('a')
+  link.href=URL.createObjectURL(blob);link.download='AIXP-'+mode+'.zip';link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+ }catch(e){button.textContent=e.message}
+ finally{button.disabled=false}
+}
+async function checkTransparent(src){
+ const image=await loadImage(src)
+ check(image.width*image.height<=32000000,'印花像素过大')
+ const canvas=document.createElement('canvas')
+ canvas.width=image.width;canvas.height=image.height
+ const ctx=canvas.getContext('2d')
+ ctx.drawImage(image,0,0)
+ const pixels=ctx.getImageData(0,0,image.width,image.height).data
+ let clear=false,ink=false
+ for(let i=3;i<pixels.length&&!(clear&&ink);i+=4){clear||=pixels[i]===0;ink||=pixels[i]>0}
+ check(clear&&ink,'请上传已抠图且含透明背景的独立印花')
+ return image
+}
+function printUpload(a,t){
+ const targets=[...new Set(a.sets.map(r=>r.t))]
+ return `<details><summary>补交透明印花与工厂尺寸</summary>
+ <form class="print-upload" onsubmit="event.preventDefault();attachPrints(this,${tasks.indexOf(t)},'${a.mode}')">
+ <p>上传已核对的独立透明 PNG，宽度和模板红线尺寸按厘米填写。系统预留四边余量并校验 200 DPI。</p>
+ ${a.sets.slice(0,a.mode==='cross'?1:2).map((r,i)=>`<label>${a.mode==='cross'?'共用图案':r.store}<input type="file" name="art${i}" accept="image/png" required></label><label>图案宽度<input name="width${i}" type="number" min="0.1" max="200" step="any" required></label>`).join('')}
+ ${targets.map(t=>`<b>${types[t]}</b>${['CREW','WASH'].includes(t)?`<label>正面对应<select name="face${t}" required><option value="">请选择</option><option value="1">面 1</option><option value="2">面 2</option></select></label>`:''}
+ <div class="fields">${spec[t].slice(1).map((v,i)=>`<label>S${spec[t][0]+(i>>1)} ${i%2?'高':'宽'}<input name="${t}${i}" type="number" step="any" placeholder="上限 ${v}"></label>`).join('')}</div>`).join('')}
+ <button type="submit">校验并加入 ZIP</button><small role="status"></small></form></details>`
+}
+async function attachPrints(form,i,mode){
+ const task=tasks[i],a=task.bundles[mode],f=form.elements
+ try{
+  const data=[],sets=[]
+  for(const [j,r] of a.sets.entries()){
+   const k=mode==='cross'?0:j,t=r.t,file=f['art'+k].files[0]
+   check(file?.type==='image/png'&&file.size<=12*1024*1024,'请选择不超过 12 MB 的透明印花 PNG')
+   if(!data[k]){
+    const art=await readFile(file)
+    data[k]={art,image:await checkTransparent(art)}
+   }
+   const {image,art}=data[k],w=+f['width'+k].value
+   const safe={[t]:[0,1,2,3].map(n=>+f[t+n].value)},flip={[t]:f['face'+t]?.value==='2'}
+   const faces=plan({type:a.input.type,source:a.input.source,w,h:w*image.height/image.width,safe,flip,face:a.input.face,slots:['Accu2店/'+t]},true)[0].faces
+   check(faces.map(x=>x.face).join()===r.faces.map(x=>x.face).join(),'印花面已变化，请按实测版型重新生成主图')
+   for(const face of faces)check(image.width>=face.px[0]&&image.height>=face.px[1],face.id+' 像素不足，至少需要 '+face.px.join(' × ')+' px')
+   sets.push({...r,art,faces})
+  }
+  check(mode!=='remix'||sets[0].art!==sets[1].art,'请分别上传两款不同的二创图案')
+  if(!confirm('请确认上传的印花、实际尺寸和印花面与主图一致。确认后更新本组文件。'))return
+  a.sets=sets;a.production=true;await saveTask(task);taskDetail(i)
+ }catch(e){form.querySelector('[role=status]').textContent=e.message}
+}
+</script><script>const $=s=>document.querySelector(s),main=$('main'),dialog=$('dialog')
+const {types,stores,bg,spec,plan,check}=Rules
+const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
+const paths=[
+'M20 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M18 16l5 6M12 6v8M8 10h8',
+'M12 2l9 5-9 5-9-5zM3 12l9 5 9-5M3 17l9 5 9-5',
+'M4 13v7h16v-7M12 16V3M6 9l6-6 6 6',
+'M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2zM20 2v5m-2.5-2.5h5M4 17v5m-2.5-2.5h5',
+'M4 12h16M13 5l7 7-7 7',
+'M12 4v16M4 12h16',
+'M18 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M16 15l6 6',
+'M5 5l14 14M19 5L5 19',
+'M5 6h14M5 12h14M5 18h14M9 4v4m7 2v4m-7 2v4',
+'M21 13v7H3v-7M12 3v13m-6-6 6 6 6-6',
+'M4 5h16l2 5-2 3-3-1-2 1-3-1-3 1-2-1-3 1-2-3zM5 13v8h14v-8M10 21v-5h4v5']
+function icon(i,w=18){return `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[i]}"/></svg>`}
+function scene(){
+ return `<div class="scene"><svg viewBox="0 0 520 280">
+ <defs>
+ <linearGradient id="glass" x2=".9" y2="1"><stop stop-color="#fff"/><stop offset=".6" stop-color="#f7faff" stop-opacity=".66"/><stop offset="1" stop-color="#abc6ff"/></linearGradient>
+ <linearGradient id="ring" x2=".7" y2="1"><stop stop-color="#ecffff"/><stop offset=".28" stop-color="#8cbeff"/><stop offset=".74" stop-color="#4668fb"/><stop offset="1" stop-color="#6152df"/></linearGradient>
+ <filter id="sh" x="-60%" y="-60%" width="220%" height="240%"><feDropShadow dx="2" dy="14" stdDeviation="12" flood-color="#3153bb" flood-opacity=".24"/></filter>
+ <path id="spark" d="M0-23Q2-2 20 0Q2 2 0 23Q-2 2-20 0Q-2-2 0-23"/>
+ </defs>
+ <ellipse cx="255" cy="162" rx="249" ry="82" fill="none" stroke="#fff" stroke-opacity=".7" transform="rotate(-11 255 162)"/>
+ ${[[84,72,-16,'#a6b5fb','HOOD'],[298,58,16,'#c5b8fc','CREW'],[181,28,-5,'#4d87ef','TEE']].map(([x,y,a,c,t],i)=>`<g transform="translate(${x} ${y}) rotate(${a} 75 95) scale(${i===2?1.13:.9})" filter="url(#sh)"><rect width="158" height="188" rx="23" fill="url(#glass)" stroke="white" stroke-width="2"/><image href="${garment(t,c)}" x="11" y="12" width="136" height="135"/><rect x="21" y="156" width="70" height="8" rx="4" fill="#a2bdff"/><circle cx="130" cy="160" r="6" fill="#91acfc"/></g>`).join('')}
+ <g transform="translate(335 163) rotate(-43)" filter="url(#sh)"><rect x="-12" y="49" width="24" height="87" rx="12" fill="url(#ring)" stroke="#cfdbff" stroke-width="2"/><circle r="55" fill="#abd8ff" fill-opacity=".36" stroke="url(#ring)" stroke-width="15"/><circle r="62" fill="none" stroke="#e6f4ff" stroke-width="2"/><path d="M-34 0A34 34 0 0 1 0-34" fill="none" stroke="white" stroke-width="6" stroke-linecap="round"/></g>
+ <use href="#spark" fill="#fff" transform="translate(84 63)"/><use href="#spark" fill="#6995ff" transform="translate(459 177) scale(.7)"/><use href="#spark" fill="#fff" transform="translate(143 229) scale(.65)"/><use href="#spark" fill="#fff" transform="translate(410 38) scale(.6)"/></svg></div>`
+}
+let timer
+function toast(s){$('#toast').textContent=s;$('#toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('#toast').hidden=true,4000)}
+function modal(title,html){dialog.innerHTML=`<div class="line"><h2>${title}</h2><button aria-label="关闭" onclick="dialog.close()">${icon(7)}</button></div>${html}`;dialog.showModal()}
+const api=async(path,data)=>{
+ check(location.protocol!=='file:','当前为离线模式，请先启动本地服务')
+ const res=await fetch('/api/'+path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
+ const v=await res.json()
+ check(res.ok,v?.error||'服务异常')
+ return v
+}
+$('#settings').innerHTML=icon(8,22)
+$('#settings').onclick=async()=>{
+ const v=await api('status').catch(()=>null)
+ if(!v?.models)return modal('模型设置','<p>请启动本地 Node 服务后配置模型。</p>')
+ const providers={apiyi:'API易',deepseek:'DeepSeek',openai:'OpenAI'}
+ const labels={llm:'LLM 规划',edit:'图片编辑'}
+ modal('模型设置',`<div id="modelSettings"><div class="model-tabs">${Object.entries(labels).map(([role,label])=>`<button data-role="${role}">${label}<small></small></button>`).join('')}</div>
+ ${Object.keys(labels).map(role=>`<form data-config="${role}" autocomplete="off">
+ <label>服务商<select name="provider">${Object.entries(providers).filter(([id])=>role==='llm'||id!=='deepseek').map(([id,name])=>`<option value="${id}">${name}</option>`).join('')}</select></label>
+ <label>API Key<input type="password" name="key" autocomplete="new-password" maxlength="1024"></label>
+ <div class="line"><small class="providerHint"></small><button type="button" class="soft fetchList">获取模型</button></div>
+ <label>模型<select name="model" disabled><option>请先获取模型</option></select></label>
+ <small role="status"></small><button type="submit" class="primary full" disabled>保存设置</button>
+ </form>`).join('')}<small>密钥仅保存在本机服务端。获取列表和保存时不会生成内容。标准裂变继续使用本地调图。</small></div>`)
+ const root=$('#modelSettings'),tabs=[...root.querySelectorAll('[data-role]')],forms=[...root.querySelectorAll('form')]
+ function summary(){
+  for(const tab of tabs){
+   const current=v.models[tab.dataset.role]
+   tab.querySelector('small').textContent=current.configured?current.model:'未配置'
+  }
+ }
+ summary()
+ for(const tab of tabs)tab.onclick=()=>{
+  for(const item of tabs)item.setAttribute('aria-pressed',String(item===tab))
+  for(const form of forms)form.hidden=form.dataset.config!==tab.dataset.role
+ }
+ for(const form of forms){
+  const role=form.dataset.config,{provider,key,model}=form.elements
+  const load=form.querySelector('.fetchList'),save=form.querySelector('[type=submit]'),status=form.querySelector('[role=status]')
+  provider.value=v.models[role].provider==='custom'?'apiyi':v.models[role].provider
+  function reset(){
+   const current=v.models[role],stored=current.configured&&current.provider===provider.value
+   key.placeholder=stored?'已保存，留空沿用现有密钥':'粘贴服务商的 API Key'
+   form.querySelector('.providerHint').innerHTML=provider.value==='apiyi'?'<a href="https://api.apiyi.com/token" target="_blank" rel="noopener noreferrer">获取 API易 令牌 ↗</a>':'使用 '+providers[provider.value]+' 官方密钥'
+   model.replaceChildren(new Option(stored&&!key.value?current.model:'请先获取模型',''))
+   save.textContent='保存设置';model.disabled=save.disabled=true
+   load.disabled=!stored&&!key.value.trim()
+   status.textContent='获取当前密钥的完整模型列表，按需选择。'
+  }
+  provider.onchange=()=>{key.value='';reset()}
+  key.oninput=reset
+  reset()
+  async function submit(write){
+   const payload={role,provider:provider.value,key:key.value.trim()}
+   if(write){
+    payload.model=model.value
+   }
+   const fields=[provider,key,model,save,load],disabled=fields.map(el=>el.disabled)
+   fields.forEach(el=>el.disabled=true)
+   status.textContent=write?'正在验证并保存…':'正在获取可用模型…'
+   try{
+    const result=await api('settings/models',payload)
+    if(!root.isConnected)return
+    if(write){
+     v.models=result.models;summary();key.value='';reset()
+     status.textContent='已保存 · '+payload.model
+    }else{
+     model.replaceChildren(...result.ids.map(id=>new Option(id,id)))
+     if(result.ids.includes(v.models[role].model))model.value=v.models[role].model
+     const hint=role==='edit'?'图片编辑需兼容 Images Edits 或 API易 Gemini 原生接口。':'规划需兼容 Chat Completions 并支持 JSON 输出。'
+     status.textContent='服务商返回 '+result.ids.length+' 个模型，未按用途过滤。'+hint
+    }
+    provider.disabled=key.disabled=load.disabled=false
+    model.disabled=save.disabled=write
+   }catch(e){fields.forEach((el,i)=>el.disabled=disabled[i]);status.textContent=e.message}
+  }
+  load.onclick=()=>submit(false)
+  form.onsubmit=e=>{e.preventDefault();if(!save.disabled)submit(true)}
+ }
+ tabs[v.models.llm.configured&&!v.models.edit.configured?1:0].click()
+ dialog.addEventListener('close',()=>forms.forEach(form=>form.reset()),{once:true})
+}
+const samples=['落日山脉印花 T 恤','复古花卉圆领卫衣','星球印花连帽卫衣','海岸冲浪印花 T 恤'].map((name,i)=>{
+ const type=['TEE','CREW','HOOD','TEE'][i],art=svg(prints[i])
+ return {name,type,art,core:['Wild West','Botanical','Cosmic','Pacific Surf'][i],style:['Vintage','Retro','Casual','Vintage'][i],color:['#e1e3e7','#efe6da','#dbe4f1','#dbe8e2'][i],cover:garment(type,['#262728','#ece1c9','#232f4b','#527b6e'][i],art),sample:true}
+})
+let pool=[...samples],current,results,job,batch
+function nav(n){
+ leaveStudio()
+ $('nav').innerHTML=['一键选品','裂变池','上架'].map((x,i)=>`<button class="${i===n?'active':''}" onclick="page(${i})">${icon(i)}${x}</button>`).join('')
+ window.scrollTo(0,0)
+}
+function page(n){
+ nav(n)
+ if(n===1)return variantBoard()
+ if(n===2){main.innerHTML=`<section class="glass empty">${icon(10,65)}<h2>上架</h2><p>即将开放</p></section>`;return}
+ main.innerHTML=`<section class="hero glass">${scene()}<span class="badge"><svg width="15" height="16" viewBox="0 0 24 24"><path d="M14 2v13a5 5 0 1 1-5-5M14 2q1 6 7 6" stroke="#111827" stroke-width="4" fill="none"/></svg>TikTok Shop · 美国站</span><h1>一键选品</h1><p>从 Deviantly 美区 POD 热销榜筛选 T 恤和卫衣</p><button class="primary" onclick="selectFlow()">${icon(3,21)}开始选品</button></section>
+ <section class="line bar pool-heading"><div><h2>商品池 <span id="amount" class="tag" aria-live="polite"></span><button class="import-link" onclick="importList()">导入榜单</button></h2>${batchInfo()}</div>
+ <div class="group"><div class="filter">${icon(6)}<input placeholder="搜索商品、店铺或趋势" aria-label="搜索商品" oninput="cards(this.value)"></div><button onclick="start(-1)">${icon(5)}手动添加</button></div></section>
+ <section class="poolScope"><div id="poolTabs">${selectionTabs()}</div><div class="grid" id="mainCards"></div></section><div id="pickBar" hidden></div>`
+ cards('')
+}
+const units=n=>n==null?'—':n.toLocaleString('en-US')
+function productLink(x){
+ return `<a href="${esc(x.url)}" target="_blank" rel="noreferrer">查看原品 ↗</a>`
+}
+function cardPhoto(x){
+ if(!x.status)return {src:x.cover||garment(x.type,'#343952',x.art)}
+ const row=batch.snapshot.rows[x.index]||{}
+ const first=row.images?.[0]
+ const options=[reviewFor(x).image,first?.url,first,row.image_url,row.cover_url,row.image,row.cover]
+ const supplied=options.find(v=>typeof v==='string'&&/^https:\/\/[^/\s]+\//i.test(v))
+ if(x.id&&!batch.imported&&location.protocol!=='file:')return {src:'/api/selection/cover/'+x.id,fallback:supplied}
+ return {src:supplied||''}
+}
+function coverFailed(img){
+ if(img.dataset.fallback){
+  const fallback=img.dataset.fallback
+  delete img.dataset.fallback
+  img.src=fallback
+  return
+ }
+ img.hidden=true
+ img.parentElement.classList.add('unavailable')
+ img.previousElementSibling.lastElementChild.textContent='首图暂不可用'
+}
+function marketCard(x){
+ const name=displayTitle(x),i=pool.indexOf(x),failed=x.status==='rejected',real=!!x.status
+ const label=failed?(x.code==='TYPE'?'非目标版型':(/^R[1-5]$/.test(x.code)?x.code+' · ':'')+x.rule):
+  x.sample?'示例':x.manual?'手动':x.status==='pending'?'待核':x.status==='reserve'?'候补':x.grade+' 档'
+ const {src,fallback}=cardPhoto(x)
+ const content=`<span class="image-state">${icon(0,31)}<span>${src?'':'暂无首图'}</span></span>
+ ${src?`<img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="${esc(name)}" src="${esc(src)}" onload="this.parentElement.classList.add('loaded')" data-fallback="${esc(fallback)}" onerror="coverFailed(this)">`:''}
+ <span class="state-pill">${esc(label)}</span>`
+ const photo=x.url?`<a class="product-photo" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" aria-label="打开原品 · ${esc(name)}">${content}</a>`:
+  real?`<div class="product-photo">${content}</div>`:`<button class="product-photo" aria-label="编辑${esc(name)}" onclick="start(${i})">${content}</button>`
+ const id=real?'product-'+x.index:'draft-'+i
+ return `<article id="${id}" class="card glass product-card ${failed?'failed':x.status||'local'}">
+ ${photo}
+ ${pickControl(x)}
+ <h3 class="product-name">${esc(name)}</h3>
+ <div class="sale-line"><span>7 天销量</span><strong>${units(x.units7??batch?.snapshot.rows[x.index]?.units)}</strong>
+ <button class="card-info" aria-expanded="false" aria-label="展开商品详情" aria-controls="${id}-details" onclick="toggleCard(this)">
+ <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.65"/><circle cx="10" cy="10" r="1.65"/><circle cx="16" cy="10" r="1.65"/></svg></button>
+ </div><div class="item-summary" hidden id="${id}-details">${productInfo(x)}</div></article>`
+}
+function cards(q){
+ const keyword=q.trim().toLowerCase()
+ const match=x=>[displayTitle(x),x.name,x.core,types[x.type],x.theme,x.shop,x.id,x.trend,x.grade,x.reason,x.rule,x.code].join(' ').toLowerCase().includes(keyword)
+ const shown=poolList(selectionTab).filter(match)
+ visibleProducts=shown
+ $('#amount').textContent=shown.length+' 款'
+ $('#mainCards').innerHTML=shown.map(marketCard).join('')||`<div class="empty glass">${keyword?'没有匹配的商品':'本批暂无'+(labels[selectionTab]||'')+'商品'}</div>`
+ updatePickBar()
+}
+function importList(){
+ modal('导入榜单',`<p>选择美区 POD 近 7 天榜单，最多 1,000 条、1 MB。导入成功后替换本批商品，并按相同规则重新筛选。</p>
+ <p><a href="${PodSelection.feedUrl}" target="_blank" rel="noreferrer">查看 JSON 格式示例 ↗</a></p>${importField()}`)
+ bindImport()
+}
+function importField(){
+ return '<label>导入美区 POD 榜单<input type="file" id="snapshot" accept=".json,application/json"></label><p id="importError" role="alert"></p>'
+}
+function selectionHelp(message){
+ modal('一键选品',`<p>${esc(message)}</p>
+ ${location.protocol==='file:'?'<a class="primary btn full" href="http://127.0.0.1:8787/#selection">打开本地工作台并选品</a>':'<button class="primary full" onclick="selectFlow()">重试</button>'}
+ <p>也可以打开 <a href="${PodSelection.feedUrl}" target="_blank" rel="noreferrer">Deviantly 公开数据 ↗</a>，将 JSON 保存到本机后导入。</p>
+ ${importField()}`)
+ bindImport()
+}
+function bindImport(){
+ $('#snapshot').onchange=async e=>{
+  const file=e.target.files[0],error=$('#importError')
+  if(!file)return
+  try{
+   check(file.size<=1024*1024,'文件超过 1 MB')
+   const data=JSON.parse(await file.text())
+   check(!(data?.rows?.length>1000),'单次最多导入 1,000 条商品')
+   if(Array.isArray(data?.rows))for(const row of data.rows)if(row)delete row.audit
+   const result=PodSelection.select(data)
+   if(!dialog.open||$('#importError')!==error)return
+   dialog.close();applyBatch({...result,imported:true})
+  }catch(err){error.textContent=err instanceof SyntaxError?'请导入原始 JSON 文件':err.message}
+ }
+}
+async function selectFlow(){
+ if(location.protocol==='file:')return selectionHelp('当前为离线预览。请先双击项目中的 start.command 启动服务，再点击下方按钮。')
+ modal('一键选品','<p id="loading">正在读取美区 POD 周榜，核对原品、销量和本地图案库。首次核对可能需要一分钟。</p>')
+ const loading=$('#loading')
+ try{
+  const v=await api('selection',{market:'US'})
+  if(!dialog.open||$('#loading')!==loading)return
+  dialog.close();applyBatch(v);toast('入选 '+batch.items.length+' 款 · 待核 '+batch.pending.length+' 款 · 落选 '+batch.rejected.length+' 款')
+ }catch(err){
+  if(dialog.open&&$('#loading')===loading)selectionHelp(err.message+'。原商品池已保留。')
+ }
+}
+function start(i){
+ if(job)return toast('AI 任务进行中，请在裂变池查看高级任务')
+ current=i<0?null:pool[i];results=null;nav(1);editor(current)
+}
+const opts=(map,val)=>Object.entries(map).map(([k,x])=>`<option value="${esc(k)}" ${val===k?'selected':''}>${esc(x)}</option>`).join('')
+const fld=(id,label,value='',extra='')=>`<label>${label}<input id="${id}" value="${esc(value)}" ${extra}></label>`
+const sel=(id,label,map,value)=>`<label>${label}<select id="${id}">${opts(map,value)}</select></label>`
+const tick=(id,label,on)=>`<label><input id="${id}" type="checkbox" ${on?'checked':''}>${label}</label>`
+const val=k=>$('#'+k).value.trim(),on=k=>$('#'+k).checked
+function editor(x={}){
+ x=x||{}
+ const type=x.type||'TEE',origin=x.id?x:x.origin
+ main.innerHTML=`<div class="line" style="margin-bottom:22px"><div class="group"><button onclick="page(1)">‹ 裂变池</button><h2>高级设置</h2></div><button onclick="start(-1)">${icon(5)}新建商品</button></div>
+ <div class="work"><div><section class="panel glass"><div class="line"><h3>原品信息</h3><select style="width:155px" aria-label="选择原品" onchange="start(+this.value)"><option value="-1">手动输入</option>${pool.map((a,i)=>`<option value="${i}" ${a===x?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div>
+ ${origin?`<p class="origin">Deviantly · ${esc(origin.shop)} · 近 7 天预估 ${units(origin.units7)} 件 · ${productLink(origin)}<br><small>榜单标题可能截断，主题和风格由标题推断，请对照原品核实。独立印花需自行上传。</small></p>`:''}
+ <div class="fields">${fld('name','商品名称',x.name,'placeholder="输入商品名称" maxlength="80"')}${sel('source','商品来源',{manual:'手动录入',deviantly:'Deviantly · 美区 POD',rank:'出海匠 · 榜单',shop:'出海匠 · 店铺'},x.source)}
+ ${sel('type','原版型',{TEE:types.TEE,CREW:types.CREW,HOOD:types.HOOD},type)}${sel('bg','原图背景',Object.fromEntries(bg.map((b,i)=>[i,'BG'+(i+1)+' · '+b])),x.bg)}
+ ${fld('core','英文主题核心词',x.core,'placeholder="如 Wild West"')}${fld('style','实际风格',x.style||(origin?'':'Casual'))}
+ ${fld('audience','目标人群',x.audience||'Unisex')}${fld('holiday','节日（常青款留空）',x.holiday,'placeholder="如 Christmas"')}
+ <label class="wide">独立印花 PNG（透明背景）<input id="file" type="file" accept="image/png"></label>
+ <div class="group wide"><img id="thumb" width="64" height="64" style="object-fit:contain;background:#dbe4f4;border-radius:10px" hidden><small id="artInfo">上传已提取的图案，或从商品池载入示例。</small></div>
+ </div></section>
+ <section class="panel glass"><h3>印花与主图</h3><div class="fields">${sel('face','实际印花面',{front:'正面',back:'背面',both:'双面 · 背面缩小至 70%'},x.face)}
+ ${sel('design','图案类型',{graphic:'图案',text:'文字梗',religion:'宗教信仰',festival:'节日'},x.design)}
+ ${fld('w','原印花宽度 (cm)',x.w||20,'type="number" min="0.1" step="0.1"')}${fld('h','原印花高度 (cm)',x.h||20,'type="number" min="0.1" step="0.1"')}
+ <div class="wide group">${tick('white','追加白款',x.white)}${fld('fabric','实拍白布色值',x.fabric,'placeholder="#F5F4EF"')}</div>
+ <details class="wide"><summary>原标题、品牌与实物信息</summary><div class="fields">${fld('original','原标题',x.original)}${fld('brand','已确认的自有品牌',x.brand)}${fld('facts','实物材质与工艺',x.facts)}${fld('notes','AI 裂变偏好',x.notes)}
+ ${['黑','灰'].map((c,i)=>`<label>已质检原版${c}色主图（可选）<input type="file" id="ref${i}" accept="image/png,image/jpeg"></label>`).join('')}</div></details>
+ </div></section>
+ <section class="panel glass" id="matrix"><h3>店铺分配</h3><small>这里仅处理原版型。跨版型与二创请在裂变池选择单款设置。</small><table><tr><th>店铺</th>${Object.values(types).map(t=>'<th>'+t.replace(' T 恤','')+'</th>').join('')}</tr>${Object.entries(stores).map(([s,ts])=>`<tr><td>${s}</td>${Object.keys(types).map(t=>`<td>${ts.includes(t)?`<input type="checkbox" class="slot" value="${s}/${t}" aria-label="${s} ${t}" ${(x.slots?x.slots.includes(s+'/'+t):t===type)?'checked':''}>`:'–'}</td>`).join('')}</tr>`).join('')}</table>
+ <div class="group">${tick('second','水洗棉已通过 7 天测试',x.second)}</div></section>
+ <section class="panel glass"><details id="safety"><summary>工厂安全区 · AI 出图前必填</summary><p>按红线实测填写，系统另扣每边 1.5 cm。面 1 / 2 请按工厂模板确认。</p>
+ ${Object.keys(types).map(t=>`<div id="safe${t}"><h3 style="margin-top:18px">${types[t]}</h3>${['CREW','WASH'].includes(t)?sel('flip'+t,'正面对应',{no:'面 1',yes:'面 2'},x.flip?.[t]?'yes':'no'):''}<div class="fields">${spec[t].slice(1).map((v,i)=>fld(t+i,'S'+(spec[t][0]+Math.floor(i/2))+(i%2?' 高':' 宽')+' (cm)',x.safe?.[t]?.[i]||'',`type="number" step="0.1" placeholder="上限 ${v}"`)).join('')}</div></div>`).join('')}</details>
+ ${tick('rights','已核实图案权属、无水印，确认实物信息与印花面',x.rights)}</section></div>
+ <aside class="glass panel"><h3>裂变方案</h3><div id="summary"></div>
+ <div class="group"><button class="soft" id="save">保存到商品池</button><button class="soft" id="preview">本地预览</button></div>
+ <button class="primary full" id="run">${icon(3)}AI 生成素材</button><p id="status"></p></aside></div>`
+ bindForm(x)
+}
+const readFile=f=>new Promise((resolve,reject)=>{
+ const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error('文件读取失败'));r.readAsDataURL(f)
+})
+const loadImage=src=>new Promise((resolve,reject)=>{
+ const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('图片解码失败'));img.src=src
+})
+function bindForm(x){
+ let art=x.art,dims=x.dims,refs=[...(x.refs||[])],busy=0
+ function thumb(){
+  $('#thumb').hidden=!art
+  if(art){$('#thumb').src=art;$('#artInfo').textContent=dims?dims.join(' × ')+' px':'示例图案 · 仅供本地预览'}
+ }
+ thumb()
+ for(const [i,id] of ['file','ref0','ref1'].entries())$('#'+id).onchange=async e=>{
+  const file=e.target.files[0];if(!file)return
+  busy++
+  try{
+   check(file.size<12*1024*1024,'单张图片请小于 12 MB')
+   check(file.type==='image/png'||i&&file.type==='image/jpeg','请检查图片格式')
+   const data=await readFile(file),img=await loadImage(data)
+   if(i)refs[i-1]=data
+   else{art=data;dims=[img.width,img.height];$('#h').value=(+val('w')*img.height/img.width).toFixed(2);thumb()}
+  }catch(err){e.target.value='';toast(err.message)}finally{busy--;refresh()}
+ }
+ function read(){
+  const p={art,dims,refs,slots:Array.from(document.querySelectorAll('.slot:checked'),el=>el.value),safe:{},flip:{}}
+  for(const k of 'name type source core style audience holiday face design bg fabric original brand facts notes'.split(' '))p[k]=val(k)
+  const origin=x.id?x:x.origin
+  if(origin&&p.source==='deviantly')p.origin=origin
+  for(const k of ['rights','second','white'])p[k]=on(k)
+  p.w=+val('w');p.h=+val('h')
+  for(const t in types){p.safe[t]=[0,1,2,3].map(i=>+val(t+i));p.flip[t]=$('#flip'+t)?.value==='yes'}
+  return p
+ }
+ function refresh(){
+  const p=read()
+  for(const el of document.querySelectorAll('.slot')){
+   el.disabled=!el.value.endsWith('/'+p.type)
+   if(el.disabled)el.checked=false
+  }
+  p.slots=p.slots.filter(k=>k.endsWith('/'+p.type))
+  $('#fabric').parentElement.hidden=!p.white
+  for(const t in types)$('#safe'+t).hidden=!(p.slots.some(k=>k.endsWith('/'+t))||p.type===t)
+  try{
+   const rows=plan(p),n=rows.length
+   let msg=''
+   try{plan(p,true)}catch{msg='按版型上限估算，实际安全区待填写。'}
+   if(dims&&rows.some(r=>r.faces.some(f=>f.px.some((v,j)=>dims[j]<v))))msg+=' 源图不足 200 DPI。'
+   $('#summary').innerHTML=`<div class="stat">${['素材套数','英文标题','商品主图'].map((s,i)=>`<small><b>${i===2?n*(p.white?3:2):n}</b>${s}</small>`).join('')}</div><div id="rows">${rows.map(r=>`<div class="row"><div class="line"><b>${r.store} · ${types[r.t]}</b><span class="tag">${r.kind} · ${r.band}版</span></div>${r.faces.map(f=>`<small>${f.id} ${f.face} · ${f.w} × ${f.h} cm · ${f.px.join('×')} px</small>`).join('<br>')}</div>`).join('')}</div>${msg?'<div class="warn">'+msg+'</div>':''}`
+  }catch(err){$('#summary').innerHTML='<div class="warn">'+esc(err.message)+'</div>'}
+ }
+ $('.work').oninput=e=>{
+  if(e.target.id==='type')document.querySelectorAll('.slot').forEach(el=>el.checked=el.value.endsWith('/'+val('type')))
+  if(dims&&['w','h'].includes(e.target.id)){
+   const width=e.target.id==='w'
+   $(width?'#h':'#w').value=(+e.target.value*(width?dims[1]/dims[0]:dims[0]/dims[1])).toFixed(2)
+  }
+  refresh()
+ }
+ refresh()
+ function prepare(){
+  check(!busy,'请等待文件读取完成')
+  const p=read()
+  check(p.name&&p.core&&p.style&&p.audience,'请填写名称、主题、风格和目标人群')
+  check(!p.white||(/^#[0-9a-f]{6}$/i.test(p.fabric)&&p.fabric.toLowerCase()!=='#ffffff'),'请提供实拍白布色值，不能使用纯白')
+  return p
+ }
+ $('#save').onclick=()=>{
+  try{
+   const p=prepare()
+   picked.delete(x)
+   Object.assign(p,{localKey:x.manual?x.localKey:newKey(),manual:true,cover:garment(p.type,'#30343d',p.art)})
+   const index=x.manual?pool.indexOf(x):x.origin?pool.findIndex(a=>a.manual&&a.origin?.id===x.origin.id):-1
+   if(index>=0)pool[index]=p;else pool.unshift(p)
+   current=p;if(batch)selectionTab='drafts';page(0);toast('已保存到当前会话的商品池')
+  }catch(e){toast(e.message)}
+ }
+ $('#preview').onclick=()=>{
+  try{
+   const p=prepare(),rows=plan(p);check(art,'请先上传独立印花 PNG')
+   current=p
+   results=rows.map((r,i)=>({...r,title:[p.core,'Graphic',r.t==='HOOD'?'Hoodie':r.t==='CREW'?'Crewneck Sweatshirt':r.t==='WASH'?'Washed T-Shirt':'T-Shirt',', '+p.style+', '+p.audience,p.holiday].join(' ').replace(' ,',',').trim(),preview:true,images:['#1c1c1c','#9c9c9c',...(p.white?[p.fabric]:[])].map(c=>{
+    const pair=['正面','背面'].map(side=>garment(r.t,c,r.faces.some(f=>f.face===side)?art:''))
+    if(i%2)pair.reverse()
+    return svg(`<rect width="800" height="475" fill="#ebeff6"/>${pair.map((src,j)=>`<image xlink:href="${src}" x="${j*358+20}" y="${j?53:12}" width="400" height="400"/>`).join('')}`,'0 0 800 475')
+   })}))
+   showResults()
+  }catch(e){toast(e.message)}
+ }
+ $('#run').onclick=async()=>{
+  try{
+   const p=prepare()
+   check(dims,'正式生成需上传真实印花 PNG')
+   check(p.rights,'请核实图案权属和实物信息')
+   $('#safety').open=true;plan(p,true)
+   check(location.protocol!=='file:','请启动本地服务并配置模型，或先使用本地预览')
+   if(!confirm('将向配置的模型服务发送商品数据与图片，可能产生 API 费用。确认生成？'))return
+   current=p;job='starting';lock()
+   const task=await api('jobs',p);job=task.id
+   poll(task.id)
+  }catch(e){job=null;lock();toast(e.message)}
+ }
+ if(job)lock()
+}
+function lock(){
+ document.querySelectorAll('.work input,.work select,.work button').forEach(el=>el.disabled=!!job||(el.classList.contains('slot')&&!el.value.endsWith('/'+val('type'))))
+ if($('#status'))$('#status').textContent=job?'正在生成，请保持页面打开…':''
+}
+async function poll(id){
+ try{
+  const v=await api('jobs/'+id)
+  if(v.error)throw Error(v.error)
+  if(v.rows){
+   job=null;results=v.rows
+   if($('#summary'))showResults();else toast('素材已生成，可在裂变池查看高级任务')
+  }else{
+   if($('#status'))$('#status').textContent=v.progress
+   setTimeout(()=>poll(id),2000)
+  }
+ }catch(err){job=null;lock();toast(err.message);if($('#status'))$('#status').textContent=err.message}
+}
+function showResults(){
+ const preview=results[0].preview
+ main.innerHTML=`<div class="line bar"><h2>${preview?'本地预览':'AI 素材'} · ${results.length} 套</h2><button onclick="results=null;editor(current)">返回编辑</button></div>
+ <p class="warn">${preview?'仅演示版型、印花面和分配方案。示意图不反映实际比例、背景，简短标题未经 AI 生成。':'请逐张复核印花一致性、色差、文字、权属及实物匹配后再使用。'}</p>
+ ${preview?'':`<a class="primary btn" style="margin-bottom:18px" href="${results[0].archive}" download>${icon(9)}下载全部素材 ZIP</a>`}
+ <section class="output">${results.map((r,i)=>`<article class="glass panel"><h3>${r.store} · ${types[r.t]} · ${r.kind}</h3><p>${esc(r.title)}</p><div class="pair">${r.images.map((src,j)=>`<a href="${src}" download="${i+1}-${j+1}.${preview?'svg':'png'}"><img src="${src}" alt="${['黑','灰','白'][j]}色主图"></a>`).join('')}</div><div class="line" style="margin-top:12px"><small>${r.faces.map(f=>f.id+f.face).join(' / ')} · ${r.band}版 · ${r.title.length} 字符</small><button class="soft" onclick="copyTitle(${i})">复制标题</button></div></article>`).join('')}</section>`
+ window.scrollTo(0,0)
+}
+async function copyTitle(i){try{await navigator.clipboard.writeText(results[i].title);toast('已复制')}catch{prompt('复制标题',results[i].title)}}
+page(0)
+restoreVariants()
+
+if(typeof location!=='undefined'&&location.protocol!=='file:'){
+ if(location.hash==='#selection'){
+  history.replaceState(null,'',location.pathname)
+  selectFlow()
+ }else api('selection').then(v=>{
+  if(v&&!batch&&!current&&!picked.size&&!dialog.open&&$('#mainCards')&&!$('.filter input').value)applyBatch(v)
+ }).catch(()=>{})
+}
+</script>
+</html>

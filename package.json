@@ -1,0 +1,7 @@
+{
+  "name":"aixp-pod",
+  "private":true,
+  "version":"1.0.0",
+  "engines":{"node":">=22.17"},
+  "scripts":{"start":"node server.js","test":"node --test tests/*.js"}
+}

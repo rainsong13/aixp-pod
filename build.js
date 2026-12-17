@@ -1,0 +1,5 @@
+const fs=require('node:fs')
+const read=f=>fs.readFileSync('web/'+f,'utf8')
+fs.writeFileSync('AIXP.html',read('index.html')
+ .replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+read('style.css')+'</style>')
+ .replace(/<script src="([^"]+)"><\/script>/g,(_,f)=>'<script>'+read(f)+'</script>'))
