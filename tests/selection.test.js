@@ -166,6 +166,27 @@ test('本地接口无需模型密钥，拒绝跨站请求，错误与空候选�
  assert.equal((await call('GET')).value.cached,true)
  assert.equal((await call('POST',null,{get(){throw Error('test')}})).status,502)
 })
+test('导入榜单原图只由受信任 CDN 代理读取',async t=>{
+ const original=global.fetch,seen=[]
+ t.after(()=>{global.fetch=original})
+ global.fetch=async(url,options)=>{
+  seen.push({url,redirect:options.redirect})
+  return new Response(Buffer.from([137,80,78,71,13,10,26,10]),{headers:{'Content-Type':'image/png'}})
+ }
+ const call=async url=>{
+  let status,body
+  const payload=Buffer.from(JSON.stringify({url}))
+  const req={method:'POST',url:'/api/selection/imported-photo',headers:{host:'127.0.0.1:'+(process.env.PORT||8787),'content-type':'application/json'},async *[Symbol.asyncIterator](){yield payload}}
+  await handler(req,{setHeader(){},writeHead(code){status=code},end(value){body=JSON.parse(value)}})
+  return {status,body}
+ }
+ assert.equal((await call('https://example.com/print.png')).status,400)
+ assert.equal(seen.length,0)
+ const result=await call('https://img.ttcdn-us.com/print.png')
+ assert.equal(result.status,200)
+ assert.match(result.body.photo,/^data:image\/png;base64,/)
+ assert.deepEqual(seen,[{url:'https://img.ttcdn-us.com/print.png',redirect:'error'}])
+})
 test('全批处理 1000 条独立商品，超过导入上限则拒绝',()=>{
  const rows=Array.from({length:1000},(_,i)=>({...row,rank:i+1,product_id:String(BigInt(row.product_id)+BigInt(i))}))
  assert.equal(scan(rows).pending.length,1000)

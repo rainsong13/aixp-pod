@@ -19,6 +19,15 @@ test('规划只调用一次文本接口，返回方案和指令，不触发编�
  assert.equal(body.response_format.type,'json_object')
  assert.doesNotMatch(JSON.stringify(api.status),/-key/)
 })
+test('单次视觉分析同时返回类型、描述与提取重点',async()=>{
+ const calls=[]
+ const info={kind:'文字图案',description:'蓝色字母和花朵',extraction:'保留蓝色字母，移除衣身'}
+ const api=createModelApi(keys,async(url,req)=>{calls.push({url,body:JSON.parse(req.body)});return Response.json({choices:[{message:{content:JSON.stringify(info)}}]})})
+ assert.deepEqual(await api.analyzePattern(image,{name:'花卉 T 恤',sales:100}),info)
+ assert.equal(calls.length,1)
+ assert.equal(calls[0].body.messages[1].content[1].type,'image_url')
+ assert.match(calls[0].body.messages[1].content[0].text,/花卉 T 恤/)
+})
 test('API易图片编辑按顺序发送多张参考图并读取 PNG',async()=>{
  let call
  const api=createModelApi(keys,async(url,req)=>{
@@ -68,15 +77,19 @@ test('切换服务商不会转发已存密钥，原样展示新型号且不添�
  }
 })
 test('Nano Banana 使用原生 Gemini 图文接口',async()=>{
- let call
+ let call,withText=false
  const api=createModelApi({...keys,EDIT_MODEL:'gemini-3-pro-image'},async(url,req)=>{
   call={url,body:JSON.parse(req.body)}
-  return Response.json({candidates:[{content:{parts:[{inlineData:{data:png,mimeType:'image/png'}}]}}]})
+  return Response.json({candidates:[{content:{parts:[...(withText?[{text:'{"kind":"插画","description":"蓝色花朵"}'}]:[]),{inlineData:{data:png,mimeType:'image/png'}}]}}]})
  })
  assert.equal((await api.edit({images:[image],prompt:'编辑'})).toString('base64'),png)
  assert.equal(call.url,'https://api.apiyi.com/v1beta/models/gemini-3-pro-image:generateContent')
  assert.equal(call.body.contents[0].parts[0].inlineData.data,png)
  assert.equal(call.body.model,undefined)
+ withText=true
+ const bytes=await api.edit({images:[image],prompt:'提取',includeText:true})
+ assert.equal(bytes.analysis,'{"kind":"插画","description":"蓝色花朵"}')
+ assert.deepEqual(call.body.generationConfig.responseModalities,['TEXT','IMAGE'])
 })
 test('只授权 Nano Banana 3 的令牌可以发现、保存并使用原生协议',async()=>{
  const {configure}=require('../model-api'),model='gemini-nano-banana-3'
@@ -120,4 +133,17 @@ test('模型空响应、网页和超时分别诊断，不暴露原文',async()=>
 test('图片接口直接返回 PNG 时也可读取',async()=>{
  const api=createModelApi({...keys,EDIT_MODEL:'gemini-nano-banana-3'},async()=>new Response(Buffer.from(png,'base64')))
  assert.equal((await api.edit({prompt:'调整',images:[image]})).toString('base64'),png)
+})
+test('生图 429 遵守 Retry-After，不重复调用，不泄露服务商原文',async()=>{
+ let calls=0
+ const api=createModelApi(keys,async()=>{
+  calls++
+  return new Response('rate limit secret',{status:429,headers:{'Retry-After':'25'}})
+ })
+ for(let i=0;i<2;i++)await assert.rejects(api.edit({prompt:'编辑',images:[image]}),e=>e.status===429&&e.retryAfter===25&&!e.message.includes('secret'))
+ assert.equal(calls,1)
+})
+test('明确的余额不足不提示等待',async()=>{
+ const api=createModelApi(keys,async()=>Response.json({error:{code:'insufficient_quota'}},{status:429}))
+ await assert.rejects(api.edit({prompt:'编辑',images:[image]}),e=>e.status===429&&!e.retryAfter&&e.message.includes('余额'))
 })

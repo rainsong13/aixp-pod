@@ -48,7 +48,7 @@ function closeMatch(a,b){
  while(diff){if(++n>5)return false;diff&=diff-1n}
  return true
 }
-function createHistory({dir=path.join(__dirname,'.aixp'),download=coverBytes}={}){
+function createHistory({dir=process.env.AIXP_DATA_DIR||path.join(__dirname,'.aixp'),download=coverBytes}={}){
  fs.mkdirSync(dir,{recursive:true})
  for(const folder of ['library','artwork'])fs.mkdirSync(path.join(dir,folder),{recursive:true})
  const db=new DatabaseSync(path.join(dir,'history.sqlite'))

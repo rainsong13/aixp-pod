@@ -185,9 +185,11 @@ dialog:has(#evidence){width:min(630px,94%);max-height:90vh;overflow:auto}
 .pick-box input:focus-visible{outline:3px solid #669aff;outline-offset:3px}
 .product-card:has(.pick-box input:checked){border-color:var(--blue);box-shadow:0 0 0 2px #477ff7,0 8px 24px #3650a122}
 main:has(#pickBar:not([hidden])){padding-bottom:135px}
-#pickBar{position:fixed;z-index:6;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:10px 12px 10px 22px;display:flex;align-items:center;gap:14px;background:#fffffff2;backdrop-filter:blur(18px);border-radius:21px;box-shadow:0 10px 40px #24467830,0 0 0 1px #ccdaef;white-space:nowrap}
+#pickBar{position:fixed;z-index:6;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:95vw;padding:10px 12px 10px 22px;display:flex;align-items:center;gap:14px;background:#fffffff2;backdrop-filter:blur(18px);border-radius:21px;box-shadow:0 10px 40px #24467830,0 0 0 1px #ccdaef}
 .picked-summary{display:flex;align-items:center;gap:4px}
 .picked-summary button{color:var(--muted);background:none;border:0;padding:0 8px;font-size:13px}
+.precise-option{display:flex;align-items:center;gap:4px;white-space:nowrap;color:var(--ink)}
+.precise-option input{flex:none}.fields .precise-option{flex-wrap:wrap}.fields .precise-option small{flex-basis:100%;padding-left:25px}
 body:has(#pickBar:not([hidden])) #toast{bottom:105px}
 /* Product variants */
 .variant-heading{margin:4px 0 22px;flex-wrap:wrap}
@@ -259,7 +261,7 @@ dialog:has(.task-detail){width:min(580px,95%);max-height:90vh;overflow:auto}
 @media(max-width:880px){.mark-preview,.mark-controls{padding:16px}#assetTiles{gap:6px}.studio-grid{gap:12px}}
 @media(max-width:740px){
  .pick-box{top:6px;left:6px}.pick-box input[type=checkbox]{width:21px;height:21px}
- #pickBar{width:95%;max-width:425px;padding:9px;gap:6px;justify-content:space-between;font-size:13px}
+ #pickBar{width:95%;max-width:425px;padding:9px;gap:6px;justify-content:space-between;flex-wrap:wrap;font-size:13px}#pickBar small{order:4;width:100%;line-height:1.2}
  #pickBar button{font-size:13px;padding:0 10px;gap:4px}.picked-summary{display:grid;gap:0;padding-left:5px}#pickBar .picked-summary button{min-height:20px;padding:0}
  .variant-heading{margin-bottom:16px}.variant-heading h1{font-size:25px}.variant-heading .group{gap:8px}
  #variantTabs{margin:16px 0 12px}#variantTabs .poolTabs{display:flex;gap:2px}#variantTabs button{flex:1;padding:0 3px;font-size:12px;gap:3px}
@@ -378,3 +380,17 @@ dialog:has(.ai-result){width:min(760px,94vw)}
 #markStudio:has(#aiProgress:not([hidden])) .studio-header{position:sticky;top:0;z-index:4;background:#edf3fcfa;padding:9px 12px;border-radius:14px}
 #aiProgress:not([hidden]){display:flex}
 @media(max-width:650px){#aiProgress:not([hidden]){order:5;flex-basis:100%;justify-content:center}}
+.pattern-card{background:#ffffffdf}.pattern-thumb{width:100%;aspect-ratio:1;padding:8px;background:linear-gradient(45deg,#e7ecf5 25%,#fff 25%,#fff 75%,#e7ecf5 75%,#e7ecf5);background-size:24px 24px;border-radius:16px;overflow:hidden}.pattern-thumb img{width:100%;height:100%;object-fit:contain}.pattern-card-body{padding:10px 7px 5px;display:grid;gap:9px}.pattern-card-body p{font-size:13px;line-height:1.5;min-height:3em}.pattern-detail{display:grid;gap:13px;max-height:76vh;overflow:auto}.pattern-large{width:100%;max-height:35vh;object-fit:contain;border-radius:15px;background:repeating-conic-gradient(#e7ecf5 0% 25%,white 0% 50%) 50%/24px 24px}.pattern-detail details{padding:12px 0}.pattern-detail details p{margin:8px 0}.pattern-detail details button{min-height:30px;padding:0 9px;white-space:normal;text-align:left}.pattern-plans{border-top:1px solid var(--line);padding-top:16px}.pattern-plans table{text-align:left}.pattern-plans td,.pattern-plans th{padding:7px}.pattern-swatch{display:inline-block;width:18px;height:18px;border:1px solid #bbb;border-radius:5px;vertical-align:middle;margin-right:6px}dialog:has(.pattern-detail){width:min(760px,95%)}
+.relation-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-top:16px}.relation-card{display:grid;gap:7px;justify-items:start;align-content:start;padding:9px;min-height:0;white-space:normal;text-align:left;border:1px solid var(--line);background:#f7faff;border-radius:15px}.relation-card img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:10px;background:#eef3fb}.relation-card span{font-size:13px;font-weight:600;line-height:1.4}.relation-card small{font-size:12px}.pattern-source-link{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;max-width:500px;min-height:75px;white-space:normal;text-align:left;margin:14px 0;padding:8px 12px}.pattern-source-link img{width:58px;height:58px;object-fit:contain;border-radius:8px;background:#eef3fb}.pattern-source-link span{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}.source-stats{margin-top:14px}.product-facts{display:grid;gap:8px;margin:18px 0}.product-facts p{color:var(--ink);overflow-wrap:anywhere}.product-facts b{display:inline-block;min-width:78px;color:var(--muted)}.product-thumb{background:#f4f7fc}.product-large{max-height:65vh;background:#f4f7fc}#patternCombos{overflow-x:auto}#patternCombos td,#patternCombos th{padding:8px;text-align:left}#patternCombos button{min-height:32px;padding:0 10px}
+.vector-data{display:block;max-height:95px;overflow:auto;white-space:normal;overflow-wrap:anywhere;padding:8px;margin:5px 0 10px;border-radius:9px;background:#edf3fd;color:#53617d;font-size:11px}
+
+#extractionQueue{position:fixed;right:18px;bottom:20px;z-index:7;width:min(355px,94vw);padding:8px 14px;background:#fffffff7;box-shadow:0 8px 36px #24467832;border:1px solid var(--line);border-radius:18px}
+body:has(#pickBar:not([hidden])) #extractionQueue{bottom:112px}
+.queue-head{width:100%;padding:0;justify-content:space-between;border:none;background:none;font-size:14px}
+.queue-head span{color:var(--blue);font-size:12px}
+.queue-list{max-height: min(32vh,300px);overflow:auto}
+.queue-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;padding:9px 0;border-top:1px solid var(--line)}
+.queue-row strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.queue-row small{grid-column:1/-1}
+.queue-row button{font-size:12px;padding:0 9px;min-height:28px}
+@media(max-width:740px){#extractionQueue{right:3vw}body:has(#pickBar:not([hidden])) #extractionQueue{bottom:135px}}

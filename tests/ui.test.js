@@ -2,7 +2,7 @@ const {test}=require('node:test'),vm=require('node:vm'),fs=require('node:fs'),as
 test('离线首页、搜索、商品表单和上架占位',()=>{
  const nodes={},document={querySelector:k=>nodes[k]??={value:'',innerHTML:'',parentElement:{}},querySelectorAll:()=>[]}
  const scope=vm.createContext({document,window:{scrollTo(){}}})
- for(const file of ['art','rules','selection','review','variants','app'])vm.runInContext(fs.readFileSync('web/'+file+'.js','utf8'),scope)
+ for(const file of ['art','rules','selection','review','variants','patterns','products','app'])vm.runInContext(fs.readFileSync('web/'+file+'.js','utf8'),scope)
  assert.match(nodes.main.innerHTML,/开始选品/)
  assert.equal(nodes['#mainCards'].innerHTML.match(/<article/g).length,4)
  vm.runInContext("cards('山脉')",scope)
@@ -36,6 +36,8 @@ test('单文件离线导入、重复选品、隐藏落选原因及补录重筛',
   assert.doesNotMatch(nodes['#mainCards'].innerHTML,/second.webp|Store One|查看原品|连帽卫衣/)
   assert.match(nodes['#mainCards'].innerHTML,/<h3 class="product-name">&lt;b&gt;Garden/)
   assert.match(nodes['#mainCards'].innerHTML,/<a class="product-photo" href="https:\/\/shop.tiktok.com\/view\/product\/1722222222222222222" target="_blank"/)
+  assert.match(nodes['#mainCards'].innerHTML,/onclick="selectPatternProduct\(0\)"/)
+  assert.match(nodes['#mainCards'].innerHTML,/aria-label="勾选提取/)
   assert.match(nodes['#mainCards'].innerHTML,/class="item-summary" hidden[^>]*>.*\n.*\n.*待核原因/)
   assert.match(nodes['#mainCards'].innerHTML,/onclick="toggleCard\(this\)"/)
   vm.runInContext("switchPool('rejected')",scope)

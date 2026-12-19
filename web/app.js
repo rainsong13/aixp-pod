@@ -116,18 +116,20 @@ const samples=['落日山脉印花 T 恤','复古花卉圆领卫衣','星球印�
 let pool=[...samples],current,results,job,batch
 function nav(n){
  leaveStudio()
- $('nav').innerHTML=['一键选品','裂变池','上架'].map((x,i)=>`<button class="${i===n?'active':''}" onclick="page(${i})">${icon(i)}${x}</button>`).join('')
+ $('nav').innerHTML=[[0,'一键选品'],[3,'图案库'],[1,'商品池'],[2,'上架']].map(([i,x])=>`<button class="${i===n?'active':''}" onclick="page(${i})">${icon(i)}${x}</button>`).join('')
  window.scrollTo(0,0)
 }
 function page(n){
  nav(n)
- if(n===1)return variantBoard()
+ if(n===1)return productBoard()
  if(n===2){main.innerHTML=`<section class="glass empty">${icon(10,65)}<h2>上架</h2><p>即将开放</p></section>`;return}
+ if(n===3)return patternBoard()
  main.innerHTML=`<section class="hero glass">${scene()}<span class="badge"><svg width="15" height="16" viewBox="0 0 24 24"><path d="M14 2v13a5 5 0 1 1-5-5M14 2q1 6 7 6" stroke="#111827" stroke-width="4" fill="none"/></svg>TikTok Shop · 美国站</span><h1>一键选品</h1><p>从 Deviantly 美区 POD 热销榜筛选 T 恤和卫衣</p><button class="primary" onclick="selectFlow()">${icon(3,21)}开始选品</button></section>
- <section class="line bar pool-heading"><div><h2>商品池 <span id="amount" class="tag" aria-live="polite"></span><button class="import-link" onclick="importList()">导入榜单</button></h2>${batchInfo()}</div>
+ <section class="line bar pool-heading"><div><h2>选品池 <span id="amount" class="tag" aria-live="polite"></span><button class="import-link" onclick="importList()">导入榜单</button></h2>${batchInfo()}</div>
  <div class="group"><div class="filter">${icon(6)}<input placeholder="搜索商品、店铺或趋势" aria-label="搜索商品" oninput="cards(this.value)"></div><button onclick="start(-1)">${icon(5)}手动添加</button></div></section>
  <section class="poolScope"><div id="poolTabs">${selectionTabs()}</div><div class="grid" id="mainCards"></div></section><div id="pickBar" hidden></div>`
  cards('')
+ loadSelectionLinks()
 }
 const units=n=>n==null?'—':n.toLocaleString('en-US')
 function productLink(x){
@@ -171,7 +173,7 @@ function marketCard(x){
  <div class="sale-line"><span>7 天销量</span><strong>${units(x.units7??batch?.snapshot.rows[x.index]?.units)}</strong>
  <button class="card-info" aria-expanded="false" aria-label="展开商品详情" aria-controls="${id}-details" onclick="toggleCard(this)">
  <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.65"/><circle cx="10" cy="10" r="1.65"/><circle cx="16" cy="10" r="1.65"/></svg></button>
- </div><div class="item-summary" hidden id="${id}-details">${productInfo(x)}</div></article>`
+ </div><div class="item-summary" hidden id="${id}-details">${productInfo(x)}${x.id&&x.status!=='rejected'?(queuedProduct(x.id)?'<small>已加入提取队列</small>':patternLinks.get(x.id)?`<button class="soft" onclick="patternDetail('${patternLinks.get(x.id).id}')">查看已入库图案</button>`:`<button class="soft" onclick="selectPatternProduct(${visibleProducts.indexOf(x)})">提取图案入库</button>`):''}</div></article>`
 }
 function cards(q){
  const keyword=q.trim().toLowerCase()

@@ -13,7 +13,8 @@ const makeLayer=(asset,position=8)=>({...asset,position,opacity:60,size:asset.id
 
 function pickControl(x){
  const idx=visibleProducts.indexOf(x)
- return `${lamp(taskFor(x)?.state)}<label class="pick-box"><input type="checkbox" aria-label="勾选 ${esc(displayTitle(x))}" ${picked.has(x)?'checked':''} onchange="pickProduct(${idx},this.checked)"><span></span></label>`
+ if(!x.id||x.status==='rejected')return ''
+ return `<label class="pick-box"><input type="checkbox" aria-label="勾选提取 ${esc(displayTitle(x))}" ${picked.has(x)?'checked':''} ${patternLinks.has(x.id)||queuedProduct(x.id)?'disabled':''} ${patternLinks.has(x.id)?'title="图案已入库"':''} onchange="pickProduct(${idx},this.checked)"><span></span></label>`
 }
 function pickProduct(index,yes){
  const x=visibleProducts[index]
@@ -32,7 +33,9 @@ function updatePickBar(){
  el.hidden=!picked.size
  if(!picked.size){el.innerHTML='';return}
  el.innerHTML=`<div class="picked-summary"><b>已选 ${picked.size} 款</b><button onclick="resetPicks()">清空</button></div>
- <button class="primary" onclick="queuePicked()">${icon(5)}加入裂变池</button>`
+ <label class="precise-option"><input type="checkbox" ${batchPrecise?'checked':''} onchange="batchPrecise=this.checked">精细识别</label>
+ <small>${esc('默认直接提取，质检失败后精细重试。')}</small>
+ <button class="primary" onclick="extractPicked()">${icon(3)}${queueRunning?'加入提取队列':'一键提取图案'}</button>`
 }
 function snapshotProduct(x){
  const {src,fallback}=cardPhoto(x)
@@ -279,7 +282,7 @@ function taskMarkup(t){
  const src=done?(t.bundles?.[t.latest]?.sets[0].images[0]||taskURL(t)):t.replacement||t.original||p.thumb
  const image=`<span class="no-thumb">${src?'加载图片…':'暂无首图'}</span>${src?`<img src="${esc(src)}" alt="${esc(p.name)}" referrerpolicy="no-referrer" style="opacity:0" onload="this.style.opacity=1" onerror="this.hidden=true;this.previousElementSibling.textContent='首图暂不可用'">`:''}`
  if(t.state==='failed')return `<article class="broken-task"><div>${image}</div><div>${lamp(t.state)}<h4>${esc(p.name)}</h4>${aiSteps(t.aiStage)}<p>${esc(t.error)}</p></div><div class="group">
- <button onclick="taskDetail(${i})">详情</button><button onclick="openStudio(${i})">重新设置</button><button aria-label="移除失败任务" onclick="deleteTask(${i})">${icon(7,15)}</button></div></article>`
+ <button onclick="taskDetail(${i})">详情</button><button onclick="openStudio(${i})">${t.pendingAI&&t.aiStage==='drawError'?'继续生图':'重新设置'}</button><button aria-label="移除失败任务"  onclick="deleteTask(${i})">${icon(7,15)}</button></div></article>`
  const action=done||busy?'taskDetail':'openStudio'
  return `<article class="task-card glass card ${t.state}">
  <button class="task-photo" onclick="${action}(${i})" aria-label="${done?'查看结果':busy?'查看进度':'设置裂变'} · ${esc(p.name)}">${image}</button>
@@ -674,7 +677,8 @@ function chooseDirection(n){
   if(!remix)bounds()
   f.rights.checked=true
   if(remix)f.verified.checked=true
-  $('#aiMessage').textContent='已恢复上次方案。可直接继续生成，重新分析时请重新确认参数和附件。'
+  $('#aiMessage').textContent='已恢复上次方案，可直接继续生图，无需重新分析。'
+
   showAIPlan(s)
  }
 }
@@ -723,17 +727,30 @@ function showAIPlan(s){
  <p>${esc(a.summary)}</p><details><summary>原图识别结果</summary><p>${esc(a.vision)}</p></details>
  ${a.sets.map(r=>`<details open><summary>${r.store} · ${types[r.t]}</summary><small>${faceText(r)}</small><p>${esc(r.title)}</p><p>${esc(r.design)}</p><p>${esc(r.prompt)}</p></details>`).join('')}
  <p>${a.production?'已校验源图尺寸与安全区，成图待复核。':'视觉样稿 · 不含生产印花。'}将向 ${esc(a.models.edit.model)} 发送参考图和提示词，预计再调用 ${count} 次，可能产生费用。</p>
- <button class="primary full" onclick="renderAI()">确认生成 · ${count} 次出图</button>`
+ <button class="primary full" onclick="renderAI()">${s.task.aiStage==='drawError'?'继续生图':'确认生成'} · ${count} 次出图</button>`
+ const button=$('#aiPlan button'),label=button.textContent
+ function tick(){
+  if(!button.isConnected)return
+  const left=Math.ceil(((s.task.retryAt||0)-Date.now())/1000)
+  button.disabled=left>0
+  button.textContent=left>0?'生图限流 · '+left+' 秒后可继续':label
+  if(left>0)setTimeout(tick,1000)
+ }
+ tick()
+ if(s.task.aiStage==='drawError')button.scrollIntoView({block:'center'})
 }
 function faceText(r){return r.faces.map(f=>f.id+' '+f.face+' '+f.w+' × '+f.h+' cm').join(' / ')}
 async function aiBinary(path,body){
  const res=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
- if(!res.ok)throw Error((await res.json().catch(()=>null))?.error||'本地服务异常 HTTP '+res.status)
+ if(!res.ok){
+  const data=await res.json().catch(()=>null)
+  throw Object.assign(Error(data?.error||'本地服务异常 HTTP '+res.status),{retryAfter:data?.retryAfter})
+ }
  return res.blob()
 }
 async function renderAI(){
  const s=studio,a=s?.plan,t=s?.task
- if(!a||s.busy||t.pendingAI!==a)return
+ if(!a||s.busy||t.pendingAI!==a||t.retryAt>Date.now())return
  const msg=$('#aiMessage')
  s.busy=true;$('#markStudio').inert=true
  setStage(s,'drawing')
@@ -768,12 +785,13 @@ async function renderAI(){
   }
   const {sourceImage,photo,originalArt,...bundle}=a
   t.bundles??={};t.bundles[a.mode]=bundle;t.latest=a.mode
-  delete t.pendingAI
+  delete t.pendingAI;delete t.retryAt
   setStage(s,'done')
   await updateTask(t,'done')
   if(dialog.open&&$('.task-detail')?.dataset.key===t.key)taskDetail(tasks.indexOf(t))
   if(studio===s){taskTab='all';page(1);taskDetail(tasks.indexOf(t))}
  }catch(e){
+  t.retryAt=e.retryAfter?Date.now()+e.retryAfter*1000:0
   setStage(s,'drawError')
   await updateTask(t,'failed',e.message)
   if(studio===s){msg.textContent=e.message+'。已保留完成的步骤。';showAIPlan(s);msg.scrollIntoView({block:'center'})}

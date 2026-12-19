@@ -13,7 +13,7 @@ async function download(){
  }
  return JSON.parse(Buffer.concat(chunks).toString())
 }
-function createSource({file=path.join(__dirname,'.aixp','pod.json'),load=download,clock=Date.now}={}){
+function createSource({file=path.join(process.env.AIXP_DATA_DIR||path.join(__dirname,'.aixp'),'pod.json'),load=download,clock=Date.now}={}){
  let saved,pending
  async function cached(){
   if(!saved){
@@ -114,7 +114,7 @@ async function resolveProduct(id,request=fetch){
 async function resolveCover(id,request){
  return (await resolveProduct(id,request))?.url??null
 }
-function createCovers({load=resolveProduct,clock=Date.now,file=path.join(__dirname,'.aixp','covers.json')}={}){
+function createCovers({load=resolveProduct,clock=Date.now,file=path.join(process.env.AIXP_DATA_DIR||path.join(__dirname,'.aixp'),'covers.json')}={}){
  // Only the image URL may outlive a metadata refresh failure. Never reuse stale
  // shop evidence for screening. Even this fallback expires 72 hours after collection.
  const recentImage=hit=>hit?.until>clock()-66*3600000&&trustedImage(hit.url)
